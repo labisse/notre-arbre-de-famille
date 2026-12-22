@@ -77,16 +77,6 @@ Dans les deux cas, les trouvailles arrivent dans `/gestion`, écran « À valide
 
 ## Comment ça marche
 
-```mermaid
-flowchart LR
-    F["Frontière<br/>ancêtres à chercher"] --> C["Claude cherche<br/>ou lit un acte"]
-    C --> P["Proposition<br/>et preuve citée"]
-    P --> V{"Vous comparez<br/>avec le document"}
-    V -- accepter --> A[("Arbre")]
-    V -- refuser --> R["Écartée"]
-    A --> F
-```
-
 1. **La frontière** liste les ancêtres sans parents connus, puis ceux qui ne sont pas vérifiés.
 2. **Claude cherche** et rédige une proposition : la personne, le document, le passage cité mot à mot.
 3. **Vous décidez.** Aucune commande de recherche n'écrit dans l'arbre.
