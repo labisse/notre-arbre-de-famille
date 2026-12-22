@@ -3,6 +3,11 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions selon
 [SemVer](https://semver.org/lang/fr/).
 
+## [1.1.0] - 2026-12-22
+
+- Impression de l'arbre sur plusieurs feuilles A4 à assembler : trois tailles, tout l'arbre ou seulement les
+  générations affichées, repères de feuilles et aperçu avant d'imprimer.
+
 ## [1.0.0] - 2026-12-22
 
 Première version publique.

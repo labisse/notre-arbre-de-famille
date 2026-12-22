@@ -1,0 +1,201 @@
+/* Écran « Imprimer » et feuilles A4. Les feuilles sont en pixels CSS : 96 par pouce, à l'écran comme sur le papier. */
+
+.impression {
+  display: grid;
+  gap: var(--espace-4);
+  padding: var(--espace-4) clamp(var(--espace-4), 3vw, var(--espace-6));
+}
+
+.impression__reglages {
+  display: grid;
+  gap: var(--espace-3);
+  max-width: 60rem;
+}
+
+.impression__reglages h2 {
+  font-size: var(--texte-titre);
+  font-style: italic;
+}
+
+.impression__choix,
+.impression__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.impression__libelle {
+  min-width: 5.5rem;
+  font-weight: 600;
+}
+
+.impression__astuce {
+  padding: var(--espace-2) var(--espace-4);
+  border-left: 6px solid var(--famille);
+  background: var(--fond-profond);
+  border-radius: 0 var(--rayon-s) var(--rayon-s) 0;
+}
+
+.impression__apercu {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+/* L'aperçu montre les feuilles à leur place dans l'arbre assemblé. */
+.impression__feuilles {
+  display: grid;
+  grid-template-columns: repeat(var(--colonnes, 1), 1122px);
+  gap: 24px;
+  width: max-content;
+  zoom: var(--zoom-apercu, 0.3);
+}
+
+.impression__feuilles .feuille {
+  box-sizing: content-box;
+  padding: 38px;
+  box-shadow: 0 0 0 3px var(--trait);
+}
+
+/* ---------- Une feuille : 277 × 190 mm utiles ---------- */
+
+.feuille {
+  position: relative;
+  width: 1046px;
+  height: 680px;
+  background: #fff;
+  color: var(--encre);
+}
+
+.feuille--vide {
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--encre-douce);
+  font-size: 56px;
+  opacity: 0.6;
+}
+
+.feuille__cadre {
+  position: relative;
+  overflow: hidden;
+  contain: strict; /* un bloc insécable : rien ne passe sur la feuille suivante */
+}
+
+.feuille .arbre__traits {
+  overflow: hidden;
+}
+
+/* Traits d'assemblage : tirets à couper (à gauche, en haut), pointillés où poser la voisine (à droite, en bas). */
+.feuille__cadre::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 0 solid var(--trait);
+  pointer-events: none;
+}
+
+.feuille__cadre--gauche::after {
+  border-left: 2px dashed var(--encre-douce);
+}
+
+.feuille__cadre--dessus::after {
+  border-top: 2px dashed var(--encre-douce);
+}
+
+.feuille__cadre--droite::after {
+  border-right: 1px dotted var(--trait);
+}
+
+.feuille__cadre--dessous::after {
+  border-bottom: 1px dotted var(--trait);
+}
+
+.feuille__pied {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.feuille__pied > :not(.feuille__titre) {
+  flex: none;
+}
+
+.feuille__repere {
+  font-family: var(--police-titre);
+  font-size: 24px;
+}
+
+.feuille__titre {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  color: var(--encre-douce);
+}
+
+/* Cartes sur papier : ni ombre ni aplat sombre, pour ménager l'encre. */
+.feuille .carte {
+  background: #fff;
+  color: var(--encre);
+  box-shadow: none;
+  cursor: default;
+  transform: none;
+}
+
+.feuille .carte--focus {
+  border-width: 5px;
+}
+
+@media print {
+  body:has(#vue-impression:not([hidden])) {
+    display: block;
+    height: auto;
+    min-height: 0;
+    background: #fff;
+  }
+
+  body:has(#vue-impression:not([hidden])) > :not(main),
+  .impression__reglages,
+  .feuille--vide {
+    display: none;
+  }
+
+  body:has(#vue-impression:not([hidden])) main,
+  .impression__apercu {
+    overflow: visible;
+  }
+
+  .impression {
+    display: block;
+    padding: 0;
+  }
+
+  .impression__feuilles {
+    display: block;
+    width: auto;
+    zoom: 1;
+  }
+
+  .impression__feuilles .feuille {
+    padding: 0;
+    box-shadow: none;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .impression__feuilles .feuille ~ .feuille:not(.feuille--vide) {
+    page-break-before: always;
+    break-before: page;
+  }
+}

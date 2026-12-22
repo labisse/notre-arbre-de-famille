@@ -1,0 +1,7 @@
+/* Papier des feuilles de l'arbre. Activé seulement sur l'écran « Imprimer » (voir `montrer` dans app.js),
+   pour ne pas passer en paysage l'impression d'une fiche. */
+
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}

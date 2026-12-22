@@ -6,7 +6,8 @@ import { h, svg } from "./dom.js";
 import { lieuDeNaissance, nomComplet, periodeDeVie, prenomUsuel, STATUTS } from "./format.js";
 import { coteDe } from "./parente.js";
 
-function tracerLien(lien) {
+/** Trait entre deux cartes, dans le repère du plan. */
+export function tracerLien(lien) {
   const milieu = (lien.y1 + lien.y2) / 2;
   const trace =
     lien.type === "union"
@@ -15,22 +16,25 @@ function tracerLien(lien) {
   return svg("path", { d: trace, class: `lien lien--${lien.type}` });
 }
 
-function creerCarte(carte, personne, numeros, surChoix) {
+/** Carte d'une personne : un bouton si `surChoix` est donné, sinon un simple cadre (impression). */
+export function creerCarte(carte, personne, numeros, surChoix = null) {
   const statut = STATUTS[personne.statut];
   const numero = numeros.get(personne.id);
   const cote = numero ? coteDe(numero) : null;
   const periode = periodeDeVie(personne);
   const lieu = lieuDeNaissance(personne);
   const classes = ["carte", `carte--${carte.role}`, cote ? `carte--${cote}` : ""].filter(Boolean).join(" ");
-  const bouton = h(
-    "button",
-    {
-      type: "button",
-      classe: classes,
-      "aria-label": [nomComplet(personne), periode, lieu, statut.libelle].filter(Boolean).join(", "),
-      "aria-current": carte.role === "focus" ? "true" : null,
-      onclick: () => surChoix(personne.id),
-    },
+  const element = h(
+    surChoix ? "button" : "div",
+    surChoix
+      ? {
+          type: "button",
+          classe: classes,
+          "aria-label": [nomComplet(personne), periode, lieu, statut.libelle].filter(Boolean).join(", "),
+          "aria-current": carte.role === "focus" ? "true" : null,
+          onclick: () => surChoix(personne.id),
+        }
+      : { classe: classes },
     h("span", { classe: `carte__statut statut--${personne.statut}`, "aria-hidden": "true" }, statut.icone),
     h("span", { classe: "carte__prenom" }, prenomUsuel(personne) || "?"),
     h("span", { classe: "carte__nom" }, personne.nom || "Nom inconnu"),
@@ -38,11 +42,11 @@ function creerCarte(carte, personne, numeros, surChoix) {
     lieu ? h("span", { classe: "carte__lieu", title: lieu }, lieu) : null,
     carte.parentsMasques && h("span", { classe: "carte__suite", "aria-hidden": "true" }, "▲ ses parents"),
   );
-  bouton.style.left = `${carte.x}px`;
-  bouton.style.top = `${carte.y}px`;
-  bouton.style.width = `${DIMENSIONS.largeur}px`;
-  bouton.style.height = `${DIMENSIONS.hauteur}px`;
-  return bouton;
+  element.style.left = `${carte.x}px`;
+  element.style.top = `${carte.y}px`;
+  element.style.width = `${DIMENSIONS.largeur}px`;
+  element.style.height = `${DIMENSIONS.hauteur}px`;
+  return element;
 }
 
 /**

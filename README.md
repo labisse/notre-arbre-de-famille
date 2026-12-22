@@ -95,6 +95,8 @@ Chaque fiche porte l'un de ces quatre statuts, toujours visible :
 
 - **Arbre interactif** : un appui sur une carte recentre l'arbre. Générations et taille réglables, bouton
   « Tout voir ».
+- **Impression sur plusieurs feuilles** : l'arbre est découpé en feuilles A4 numérotées, à assembler. Trois
+  tailles, nombre de feuilles annoncé et aperçu avant d'imprimer.
 - **Fiches en phrases simples** : la vie, la famille, les documents et leur image, les souvenirs, le lien de
   parenté.
 - **Saisie manuelle** : dates partielles ou approximatives (« 1948 », « vers 1920 »).
@@ -127,6 +129,7 @@ Chaque fiche porte l'un de ces quatre statuts, toujours visible :
 
 - Pas encore d'import GEDCOM, de photos de famille ni de bouton « annuler » (l'historique existe en base).
 - Une personne mariée plusieurs fois : ses enfants s'affichent sous le premier couple. Sa fiche, elle, est exacte.
+- Impression contrôlée dans un PDF de Chrome ; pas encore essayée avec Safari ni sur une vraie imprimante.
 - Interface en français, pensée pour les archives françaises.
 - Développé et testé sous macOS et Linux ; pas encore testé sous Windows.
 

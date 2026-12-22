@@ -38,8 +38,8 @@ arbre/
   api.py                 routes JSON, testables sans serveur
   assistant.py           mode API (client anthropic facultatif)
   cli.py                 ligne de commande
-web/js/                  app.js relie les vues ; logique pure : format, parente, disposition
-web/styles/              tokens.css (couleurs, tailles), puis un fichier par écran
+web/js/                  app.js relie les vues ; logique pure : format, parente, disposition, decoupage
+web/styles/              tokens.css (couleurs, tailles), puis un fichier par écran ; papier.css : format A4 paysage
 scripts/                 base de démonstration, mots de passe en ligne
 tests/                   Python (unittest) et JavaScript (node --test)
 donnees/                 vos données, ignorées par Git

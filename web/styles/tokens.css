@@ -1,7 +1,8 @@
 /* Jetons de style. Direction : « album de famille » — papier chaud, encre profonde,
    titres en serif, deux couleurs de lignée (père / mère). Contrastes visés : 7:1 pour le texte. */
 
-:root {
+:root,
+[data-theme="clair"] {
   --echelle: 1;
 
   --fond: #f4eee1;

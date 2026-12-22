@@ -11,6 +11,7 @@ import { ascendance, indexer } from "./parente.js";
 import { cranVoisin, disposer, zoomPourToutVoir } from "./disposition.js";
 import { dessinerArbre } from "./vue-arbre.js";
 import { dessinerDepart } from "./vue-depart.js";
+import { dessinerImpression } from "./vue-impression.js";
 import { dessinerValidation } from "./vue-validation.js";
 
 const MODE = location.pathname.startsWith("/gestion") ? "gestion" : "famille";
@@ -33,6 +34,7 @@ let etat = Object.freeze({
   zoom: lireReglage("zoom", 1),
   echelle: lireReglage("echelle", 1),
   theme: lireReglage("theme", "clair"),
+  impression: Object.freeze({ etendue: "tout", taille: "moyenne", depuisArbre: false }),
 });
 
 function majEtat(changements) {
@@ -48,6 +50,8 @@ async function charger() {
 function lireRoute() {
   const trouve = location.hash.match(/^#\/personne\/(\d+)$/);
   if (trouve) return { vue: "arbre", id: Number(trouve[1]) };
+  const aImprimer = location.hash.match(/^#\/imprimer\/(\d+)$/);
+  if (aImprimer) return { vue: "impression", id: Number(aImprimer[1]) };
   if (location.hash === ROUTE_VALIDATION && MODE === "gestion") return { vue: "validation", id: null };
   if (location.hash === ROUTE_DEPART && MODE === "gestion") return { vue: "depart", id: null };
   return { vue: "arbre", id: null };
@@ -66,7 +70,8 @@ function appliquerApparence() {
 }
 
 function montrer(vue) {
-  for (const nom of ["arbre", "validation", "depart", "vide"]) zone(`vue-${nom}`).hidden = nom !== vue;
+  for (const nom of ["arbre", "impression", "validation", "depart", "vide"]) zone(`vue-${nom}`).hidden = nom !== vue;
+  zone("papier").disabled = vue !== "impression";
 }
 
 // ---------- En-tête : navigation et recherche ----------
@@ -75,11 +80,15 @@ function boutonNav(libelle, action, { classe = "bouton", actif = false } = {}) {
   return h("button", { type: "button", classe, "aria-current": actif ? "page" : null, onclick: action }, libelle);
 }
 
-function dessinerNavigation(vue) {
+function dessinerNavigation(vue, courantId) {
   const racineId = etat.index.racineId;
   const elements = [
     boutonNav("← Retour", () => history.back()),
     racineId !== null && boutonNav("Point de départ", () => aller(racineId)),
+    vue === "arbre" && courantId !== null && boutonNav("Imprimer", () => {
+      majEtat({ impression: Object.freeze({ ...etat.impression, depuisArbre: true }) });
+      location.hash = `#/imprimer/${courantId}`;
+    }),
   ];
   if (MODE === "gestion") {
     const nb = etat.arbre.nb_a_valider;
@@ -306,6 +315,7 @@ async function afficherValidation() {
 }
 
 async function afficherArbre(id) {
+  const retourImpression = !zone("vue-impression").hidden;
   montrer("arbre");
   const changement = etat.courantId !== id;
   majEtat({ courantId: id });
@@ -320,7 +330,7 @@ async function afficherArbre(id) {
     numeros: etat.numeros,
     surChoix: aller,
   });
-  if (focusDansArbre) conteneur.querySelector(".carte--focus")?.focus({ preventScroll: true });
+  if (focusDansArbre || retourImpression) conteneur.querySelector(".carte--focus")?.focus({ preventScroll: true });
   try {
     const detail = await api.personne(id);
     if (etat.courantId !== id) return; // une autre personne a été choisie entre-temps
@@ -331,14 +341,38 @@ async function afficherArbre(id) {
   }
 }
 
+function afficherImpression(id) {
+  const premiereFois = zone("vue-impression").hidden;
+  montrer("impression");
+  dessinerImpression(zone("vue-impression"), {
+    index: etat.index,
+    numeros: etat.numeros,
+    courantId: id,
+    generationsEcran: etat.generations,
+    generationsMax: GENERATIONS_MAX,
+    reglages: etat.impression,
+    surReglage: (changements) => {
+      majEtat({ impression: Object.freeze({ ...etat.impression, ...changements }) });
+      afficherImpression(id);
+    },
+    // Revenir en arrière plutôt qu'avancer : sinon « ← Retour » rouvrirait l'écran d'impression.
+    surAnnulation: () => (etat.impression.depuisArbre ? history.back() : location.replace(`#/personne/${id}`)),
+  });
+  if (premiereFois) {
+    zone("contenu").scrollTop = 0;
+    zone("vue-impression").querySelector("h2").focus({ preventScroll: true });
+  }
+}
+
 async function rendre() {
   const route = lireRoute();
-  dessinerNavigation(route.vue);
+  const { index, arbre } = etat;
+  const id = index.parId.has(route.id) ? route.id : (index.racineId ?? arbre.personnes[0]?.id ?? null);
+  dessinerNavigation(route.vue, id);
   if (route.vue === "depart") return afficherDepart();
   if (!etat.arbre.personnes.length) return afficherVide();
   if (route.vue === "validation") return afficherValidation();
-  const { index, arbre } = etat;
-  const id = index.parId.has(route.id) ? route.id : (index.racineId ?? arbre.personnes[0].id);
+  if (route.vue === "impression") return afficherImpression(id);
   return afficherArbre(id);
 }
 
