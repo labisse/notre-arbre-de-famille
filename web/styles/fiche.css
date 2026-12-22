@@ -1,0 +1,327 @@
+/* La fiche d'une personne et l'écran « À valider ». */
+
+.fiche {
+  overflow-y: auto;
+  padding: var(--espace-5) clamp(var(--espace-4), 2.2vw, var(--espace-5)) var(--espace-6);
+  background: var(--surface);
+  border-left: 2px solid var(--encre);
+  box-shadow: -18px 0 30px -26px rgb(40 30 10 / 0.6);
+}
+
+.fiche__entete {
+  display: grid;
+  gap: var(--espace-2);
+  justify-items: start;
+  padding-bottom: var(--espace-4);
+  border-bottom: 2px solid var(--encre);
+}
+
+.fiche__lien {
+  font-size: var(--texte-s);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--maternel);
+}
+
+.fiche__nom {
+  font-size: var(--texte-xl);
+}
+
+.fiche__nom:focus-visible {
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+.fiche__explication {
+  font-size: var(--texte-s);
+  color: var(--encre-douce);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  padding: var(--espace-1) var(--espace-3) var(--espace-1) var(--espace-1);
+  border: 2px solid var(--couleur-statut);
+  border-radius: 999px;
+  color: var(--couleur-statut);
+  font-weight: 700;
+}
+
+.fiche__section {
+  padding-block: var(--espace-4);
+  border-bottom: 1px solid var(--trait-leger);
+}
+
+.fiche__section > h2 {
+  font-size: var(--texte-l);
+  font-style: italic;
+  margin-bottom: var(--espace-3);
+}
+
+.fiche__vie {
+  font-size: var(--texte-l);
+  line-height: 1.4;
+}
+
+.fiche__vie + .fiche__vie {
+  margin-top: var(--espace-2);
+}
+
+.fiche__vide,
+.fiche__notes {
+  color: var(--encre-douce);
+}
+
+.fiche__notes {
+  margin-top: var(--espace-3);
+  white-space: pre-line;
+}
+
+.fiche__groupe + .fiche__groupe {
+  margin-top: var(--espace-4);
+}
+
+.fiche__groupe h3 {
+  font-family: var(--police-texte);
+  font-size: var(--texte-s);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--encre-douce);
+  margin-bottom: var(--espace-2);
+}
+
+.proches {
+  display: grid;
+  gap: var(--espace-2);
+}
+
+.proche {
+  display: grid;
+  width: 100%;
+  min-height: var(--cible);
+  padding: var(--espace-2) var(--espace-4);
+  border: 2px solid var(--trait);
+  border-radius: var(--rayon-m);
+  background: var(--fond);
+  color: var(--encre);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duree-rapide) linear, transform var(--duree-rapide) var(--courbe);
+}
+
+.proche:hover {
+  border-color: var(--encre);
+  transform: translateX(3px);
+}
+
+.proche__nom {
+  font-weight: 700;
+}
+
+.proche__detail {
+  font-size: var(--texte-s);
+  color: var(--encre-douce);
+}
+
+.proche__detail:empty {
+  display: none;
+}
+
+.sources {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.source {
+  display: grid;
+  gap: var(--espace-2);
+  justify-items: start;
+  padding: var(--espace-3) var(--espace-4);
+  border-left: 6px solid var(--verifie);
+  background: var(--fond);
+  border-radius: 0 var(--rayon-m) var(--rayon-m) 0;
+}
+
+.source__type {
+  font-size: var(--texte-s);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--encre-douce);
+}
+
+.source__titre {
+  font-weight: 700;
+}
+
+.source__reference {
+  font-size: var(--texte-s);
+  color: var(--encre-douce);
+}
+
+blockquote {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-style: italic;
+  font-size: var(--texte-l);
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.source__transcription {
+  font-size: var(--texte-m);
+}
+
+.souvenir {
+  margin: 0 0 var(--espace-3);
+  padding: var(--espace-4);
+  background: var(--fond);
+  border-radius: var(--rayon-m);
+  border: 1px solid var(--trait-leger);
+}
+
+.souvenir figcaption {
+  margin-top: var(--espace-2);
+  font-size: var(--texte-s);
+  color: var(--encre-douce);
+}
+
+.fiche__actions {
+  display: grid;
+  gap: var(--espace-2);
+  border-bottom: 0;
+}
+
+/* ---------- À valider ---------- */
+
+.validation {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: var(--espace-5) var(--espace-4) var(--espace-6);
+  display: grid;
+  gap: var(--espace-5);
+}
+
+.validation__entete {
+  display: grid;
+  gap: var(--espace-2);
+}
+
+.validation__entete h2 {
+  font-size: var(--texte-titre);
+  font-style: italic;
+}
+
+.validation__titre {
+  font-size: var(--texte-l);
+  margin-bottom: var(--espace-3);
+}
+
+.validation__vide {
+  padding: var(--espace-5);
+  border: 2px dashed var(--trait);
+  border-radius: var(--rayon-l);
+  font-size: var(--texte-l);
+}
+
+.proposition {
+  display: grid;
+  gap: var(--espace-3);
+  padding: var(--espace-4) var(--espace-5);
+  margin-bottom: var(--espace-4);
+  background: var(--surface);
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-l);
+  box-shadow: var(--ombre-carte);
+}
+
+.proposition h3 {
+  font-size: var(--texte-xl);
+}
+
+.proposition__origine {
+  font-size: var(--texte-s);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--en-ligne);
+}
+
+.proposition__justification,
+.proposition__sans-source {
+  color: var(--encre-douce);
+}
+
+.proposition__sources {
+  display: grid;
+  gap: var(--espace-1);
+  padding-left: var(--espace-4);
+  list-style: disc;
+}
+
+.proposition__sources a {
+  color: var(--encre);
+  font-weight: 700;
+}
+
+.proposition__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+
+.comparaison {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.comparaison th,
+.comparaison td {
+  padding: var(--espace-2) var(--espace-3);
+  border-bottom: 1px solid var(--trait-leger);
+  text-align: left;
+  vertical-align: top;
+}
+
+.comparaison thead th {
+  font-size: var(--texte-s);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--encre-douce);
+}
+
+.comparaison__nouveau {
+  font-weight: 700;
+  background: color-mix(in srgb, var(--verifie) 12%, transparent);
+}
+
+@media (max-width: 62rem) {
+  .fiche {
+    border-left: 0;
+    border-top: 2px solid var(--encre);
+    box-shadow: none;
+    overflow: visible;
+  }
+}
+
+/* Image d'un acte : la place est réservée avant le chargement, la page ne saute pas. */
+.image-acte {
+  display: grid;
+  gap: var(--espace-2);
+  justify-items: start;
+  width: 100%;
+  margin: 0;
+}
+
+.image-acte__apercu {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  background: var(--fond-profond);
+  border-radius: var(--rayon-s);
+  box-shadow: var(--ombre-carte);
+}

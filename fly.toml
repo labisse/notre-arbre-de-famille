@@ -1,0 +1,36 @@
+# Modèle de mise en ligne : remplacez les deux « mon-arbre-de-famille » par le nom de votre application.
+# Les mots de passe ne sont pas ici : ils se définissent avec `fly secrets set` (voir docs/deploiement.md).
+app = "mon-arbre-de-famille"
+primary_region = "cdg"
+
+[env]
+  ARBRE_ORIGINE_PUBLIQUE = "https://mon-arbre-de-famille.fly.dev"
+  TZ = "Europe/Paris"
+
+[[mounts]]
+  source = "donnees"
+  destination = "/donnees"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # La machine s'endort sans visite et se réveille à la première : presque rien à payer.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 40
+    hard_limit = 60
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/sante"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

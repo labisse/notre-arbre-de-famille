@@ -1,0 +1,30 @@
+# Données de la famille : tout le dossier reste sur votre ordinateur.
+donnees/*
+!donnees/.gitkeep
+
+# Secrets et réglages personnels
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Généalogie exportée et images d'actes, où qu'elles soient
+*.ged
+*.gedcom
+*.sqlite*
+*.jpg
+*.jpeg
+*.heic
+*.tif
+*.tiff
+*.pdf
+*.xlsx
+
+# Python, Node, système
+__pycache__/
+*.pyc
+.venv/
+.coverage
+node_modules/
+.DS_Store

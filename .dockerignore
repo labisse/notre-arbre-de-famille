@@ -1,0 +1,7 @@
+# Seul le programme part dans l'image : jamais les données de la famille.
+*
+!serveur.py
+!arbre
+!web
+**/__pycache__
+**/.DS_Store

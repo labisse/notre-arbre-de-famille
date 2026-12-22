@@ -1,0 +1,144 @@
+/* Écran « Famille proche » : sept personnes saisies d'un coup, de soi vers les grands-parents. */
+
+.depart {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: var(--espace-5) var(--espace-4) 0;
+  display: grid;
+  gap: var(--espace-5);
+}
+
+.depart__entete {
+  display: grid;
+  gap: var(--espace-2);
+  max-width: 46rem;
+}
+
+.depart__entete h2 {
+  font-size: var(--texte-titre);
+  font-style: italic;
+}
+
+.depart__astuce {
+  padding: var(--espace-3) var(--espace-4);
+  border-left: 6px solid var(--famille);
+  background: var(--fond-profond);
+  border-radius: 0 var(--rayon-s) var(--rayon-s) 0;
+}
+
+.depart__formulaire,
+.depart__section {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.depart__formulaire {
+  gap: var(--espace-5);
+}
+
+.depart__section > h3 {
+  font-size: var(--texte-l);
+  padding-bottom: var(--espace-2);
+  border-bottom: 2px solid var(--encre);
+}
+
+.depart__rangee {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  gap: var(--espace-4);
+  align-items: start;
+}
+
+.depart__rangee--seule {
+  max-width: 40rem;
+}
+
+.depart__personne {
+  display: grid;
+  gap: var(--espace-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--espace-4);
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-m);
+  background: var(--surface);
+  box-shadow: var(--ombre-carte);
+}
+
+/* Même code couleur que dans l'arbre : de quel côté de la famille est cette personne. */
+.depart__personne[data-cote] {
+  border-left-width: 10px;
+  border-radius: var(--rayon-s) var(--rayon-m) var(--rayon-m) var(--rayon-s);
+}
+
+.depart__personne[data-cote="paternel"] {
+  border-left-color: var(--paternel);
+}
+
+.depart__personne[data-cote="maternel"] {
+  border-left-color: var(--maternel);
+}
+
+.depart__personne--occupee {
+  gap: var(--espace-1);
+  padding-block: var(--espace-3);
+  background: var(--fond-profond);
+  box-shadow: none;
+}
+
+.depart__nom {
+  margin: 0;
+  padding: 0;
+  font-family: var(--police-titre);
+  font-size: var(--texte-l);
+  font-weight: 700;
+}
+
+/* « float » sort la légende du bord du cadre : elle devient un titre ordinaire dans la carte. */
+legend.depart__nom {
+  float: left;
+  width: 100%;
+}
+
+.depart__champs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espace-3);
+  align-items: end;
+}
+
+.depart__complet {
+  padding: var(--espace-4);
+  border: 2px dashed var(--trait);
+  border-radius: var(--rayon-m);
+}
+
+.depart__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espace-2);
+  padding-block: var(--espace-3);
+  background: var(--fond);
+  border-top: 2px solid var(--encre);
+}
+
+/* Les « rem » d'une requête média valent 16 px, quelle que soit la taille de texte choisie. */
+@media (max-width: 40rem) {
+  .depart {
+    padding-inline: var(--espace-3);
+  }
+
+  .depart__champs {
+    grid-template-columns: 1fr;
+  }
+
+  .depart__actions .bouton {
+    flex: 1 1 auto;
+    padding-inline: var(--espace-3);
+    white-space: nowrap;
+  }
+}

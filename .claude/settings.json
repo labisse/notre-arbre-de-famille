@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m arbre.cli frontiere)",
+      "Bash(python3 -m arbre.cli proposer *)",
+      "Bash(python3 -m unittest *)",
+      "Bash(npm test)",
+      "Bash(python3 scripts/creer_demo.py)"
+    ],
+    "ask": [
+      "Bash(python3 -m arbre.cli importer *)",
+      "Bash(sqlite3 *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./donnees/cle-session)",
+      "Edit(./donnees/arbre.sqlite)",
+      "WebFetch(domain:geneanet.org)",
+      "WebFetch(domain:*.geneanet.org)",
+      "WebFetch(domain:filae.com)",
+      "WebFetch(domain:*.filae.com)",
+      "WebFetch(domain:ancestry.com)",
+      "WebFetch(domain:*.ancestry.com)",
+      "WebFetch(domain:ancestry.fr)",
+      "WebFetch(domain:*.ancestry.fr)",
+      "WebFetch(domain:myheritage.com)",
+      "WebFetch(domain:*.myheritage.com)",
+      "WebFetch(domain:myheritage.fr)",
+      "WebFetch(domain:*.myheritage.fr)",
+      "WebFetch(domain:familysearch.org)",
+      "WebFetch(domain:*.familysearch.org)"
+    ]
+  }
+}

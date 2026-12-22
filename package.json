@@ -1,0 +1,10 @@
+{
+  "name": "arbre-genealogique",
+  "private": true,
+  "description": "Arbre généalogique familial : recherche assistée par Claude, validée par un humain.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/js/*.test.js"
+  }
+}

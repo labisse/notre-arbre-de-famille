@@ -1,0 +1,282 @@
+/* L'arbre : un plan défilant de cartes-boutons reliées par des traits. */
+
+.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(19rem, 36vw, 26rem);
+  height: 100%;
+}
+
+.plan__arbre {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-3);
+  padding: var(--espace-2) clamp(var(--espace-3), 2.4vw, var(--espace-6));
+}
+
+.outils__groupe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.outils__libelle {
+  font-weight: 600;
+  margin-right: var(--espace-1);
+}
+
+/* « Tout voir » un peu resserré : la barre tient sur une ligne dès 1024 px de large. */
+.outils .bouton:not(.bouton--chiffre) {
+  padding-inline: var(--espace-3);
+}
+
+.outils__valeur {
+  min-width: 1.4ch;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.arbre {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--trait-leger);
+  background-image: radial-gradient(var(--trait-leger) 1.2px, transparent 1.2px);
+  background-size: 26px 26px;
+}
+
+.arbre__toile {
+  flex: none;
+  margin: auto; /* centre l'arbre quand il est plus petit que la zone, sans rogner quand il déborde */
+}
+
+.arbre__plan {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.arbre__traits {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.lien {
+  fill: none;
+  stroke: var(--trait);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.lien--union {
+  stroke: var(--encre);
+  stroke-width: 6;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+/* ---------- Carte d'une personne ---------- */
+
+.carte {
+  --lignee: var(--trait);
+  position: absolute;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 8px 38px 8px 16px;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-m);
+  background: var(--surface);
+  color: var(--encre);
+  font-family: var(--police-texte);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--ombre-carte);
+  transition: transform var(--duree-rapide) var(--courbe);
+}
+
+.carte:hover {
+  transform: translateY(-3px);
+}
+
+.carte:active {
+  transform: translateY(1px);
+}
+
+/* Bande de couleur : de quel côté de la famille vient cet ancêtre. */
+.carte--paternel,
+.carte--maternel {
+  border-left: 10px solid var(--lignee);
+  border-radius: var(--rayon-s) var(--rayon-m) var(--rayon-m) var(--rayon-s);
+}
+
+.carte--paternel {
+  --lignee: var(--paternel);
+}
+
+.carte--maternel {
+  --lignee: var(--maternel);
+}
+
+.carte--focus {
+  background: var(--encre);
+  color: var(--sur-encre);
+  box-shadow: var(--ombre-forte);
+  z-index: 2;
+}
+
+.carte__prenom {
+  font-family: var(--police-titre);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.carte__nom {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.carte__dates {
+  font-size: 16px;
+  line-height: 1.3;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+/* Commune de naissance : elle passe sous la pastille de statut et tient sur deux lignes si le nom est long. */
+.carte__lieu {
+  display: -webkit-box;
+  margin-right: -26px;
+  font-size: 16px;
+  line-height: 1.2;
+  opacity: 0.9;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.carte__statut,
+.legende__statut,
+.badge__icone {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--couleur-statut);
+  color: var(--surface);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.carte__statut {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 2px solid var(--surface);
+}
+
+.carte__suite {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  padding: 1px 10px;
+  border: 2px solid var(--encre);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--fond);
+  color: var(--encre);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.statut--verifie {
+  --couleur-statut: var(--verifie);
+}
+
+.statut--famille {
+  --couleur-statut: var(--famille);
+}
+
+.statut--arbre_en_ligne {
+  --couleur-statut: var(--en-ligne);
+}
+
+.statut--a_completer {
+  --couleur-statut: var(--a-completer);
+}
+
+/* ---------- Légende ---------- */
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1) var(--espace-4);
+  padding: var(--espace-2) clamp(var(--espace-4), 3vw, var(--espace-6));
+  font-size: 0.8rem;
+  color: var(--encre-douce);
+}
+
+.legende li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.legende__trait {
+  width: 10px;
+  height: 26px;
+  border-radius: 3px;
+}
+
+.legende__trait--paternel {
+  background: var(--paternel);
+}
+
+.legende__trait--maternel {
+  background: var(--maternel);
+}
+
+.legende__statut {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+
+@media (max-width: 62rem) {
+  .plan {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .arbre {
+    height: 62vh;
+    min-height: 24rem;
+    flex: none;
+    overscroll-behavior: auto; /* au bout de l'arbre, le doigt fait défiler la page */
+  }
+}

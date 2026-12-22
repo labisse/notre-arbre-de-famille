@@ -1,0 +1,75 @@
+/* Jetons de style. Direction : « album de famille » — papier chaud, encre profonde,
+   titres en serif, deux couleurs de lignée (père / mère). Contrastes visés : 7:1 pour le texte. */
+
+:root {
+  --echelle: 1;
+
+  --fond: #f4eee1;
+  --fond-profond: #e8dfcb;
+  --surface: #fffcf5;
+  --encre: #1d2230;
+  --encre-douce: #474e5f;
+  --trait: #a99d85;
+  --trait-leger: #d9cfba;
+  --sur-encre: #fffcf5;
+
+  --paternel: #0d5f53;
+  --maternel: #a23f1c;
+  --verifie: #17663a;
+  --famille: #854f00;
+  --en-ligne: #55408a;
+  --a-completer: #565c69;
+  --danger: #9f241c;
+  --alerte-fond: #ffe9b8;
+
+  --police-titre: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --police-texte: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+
+  --texte-s: 0.89rem;
+  --texte-m: 1rem;
+  --texte-l: 1.2rem;
+  --texte-xl: clamp(1.55rem, 1.25rem + 1.2vw, 2.1rem);
+  --texte-titre: clamp(1.7rem, 1.3rem + 1.6vw, 2.5rem);
+
+  --espace-1: 0.25rem;
+  --espace-2: 0.5rem;
+  --espace-3: 0.85rem;
+  --espace-4: 1.25rem;
+  --espace-5: 2rem;
+  --espace-6: 3.25rem;
+
+  --rayon-s: 8px;
+  --rayon-m: 14px;
+  --rayon-l: 24px;
+  --cible: 3rem; /* hauteur minimale d'un bouton : environ 57 px */
+
+  --ombre-carte: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 2px 3px rgb(70 50 20 / 0.14), 0 14px 22px -14px rgb(70 50 20 / 0.45);
+  --ombre-forte: 0 3px 6px rgb(40 30 10 / 0.2), 0 22px 40px -18px rgb(40 30 10 / 0.55);
+  --anneau: 0 0 0 4px var(--fond), 0 0 0 7px var(--encre);
+
+  --duree-rapide: 150ms;
+  --courbe: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="sombre"] {
+  --fond: #13161d;
+  --fond-profond: #0c0e13;
+  --surface: #1e222c;
+  --encre: #f4efe3;
+  --encre-douce: #c1c5d0;
+  --trait: #6a7387;
+  --trait-leger: #343a48;
+  --sur-encre: #13161d;
+
+  --paternel: #5fd0bb;
+  --maternel: #f59b74;
+  --verifie: #74d8a0;
+  --famille: #f2c064;
+  --en-ligne: #bfaaf5;
+  --a-completer: #b0b6c3;
+  --danger: #ff9086;
+  --alerte-fond: #4a3a10;
+
+  --ombre-carte: 0 2px 3px rgb(0 0 0 / 0.4), 0 14px 22px -14px rgb(0 0 0 / 0.8);
+  --ombre-forte: 0 3px 6px rgb(0 0 0 / 0.5), 0 22px 40px -18px rgb(0 0 0 / 0.9);
+}

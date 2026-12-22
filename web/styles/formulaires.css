@@ -1,0 +1,147 @@
+/* Fenêtres de saisie : grands champs, étiquettes toujours visibles. */
+
+.dialogue {
+  width: min(94vw, 40rem);
+  max-height: 92vh;
+  padding: 0;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-l);
+  background: var(--surface);
+  color: var(--encre);
+  box-shadow: var(--ombre-forte);
+}
+
+.dialogue::backdrop {
+  background: rgb(20 18 12 / 0.62);
+}
+
+.dialogue__formulaire {
+  display: grid;
+  gap: var(--espace-4);
+  padding: var(--espace-5);
+}
+
+.dialogue__bloc {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.dialogue__titre {
+  font-size: var(--texte-xl);
+  font-style: italic;
+}
+
+.dialogue__erreur {
+  padding: var(--espace-3) var(--espace-4);
+  border: 2px solid var(--danger);
+  border-radius: var(--rayon-m);
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.dialogue__actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espace-2);
+  padding-block: var(--espace-3);
+  background: var(--surface);
+  border-top: 1px solid var(--trait-leger);
+}
+
+.champ {
+  display: grid;
+  gap: var(--espace-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.champ label:not(.choix),
+.champ legend {
+  font-weight: 700;
+  padding: 0;
+}
+
+.champ__aide {
+  font-size: var(--texte-s);
+  color: var(--encre-douce);
+}
+
+.champ input:not([type="radio"], [type="checkbox"]),
+.champ select,
+.champ textarea {
+  width: 100%;
+  min-height: var(--cible);
+  padding: var(--espace-2) var(--espace-3);
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-s);
+  background: var(--fond);
+  color: var(--encre);
+  font: inherit;
+}
+
+.champ textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.champ__date {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr 1.3fr 1fr;
+  gap: var(--espace-2);
+}
+
+.champ__date label {
+  display: block;
+  font-size: var(--texte-s);
+  font-weight: 600;
+  color: var(--encre-douce);
+}
+
+.champ__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+
+.choix {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  min-height: var(--cible);
+  padding: var(--espace-2) var(--espace-4);
+  border: 2px solid var(--trait);
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.choix:has(input:checked) {
+  border-color: var(--encre);
+  background: var(--fond-profond);
+}
+
+.choix:has(input:focus-visible) {
+  box-shadow: var(--anneau);
+}
+
+.choix input {
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--encre);
+}
+
+.choix--case {
+  justify-self: start;
+  border-radius: var(--rayon-m);
+}
+
+@media (max-width: 34rem) {
+  .champ__date {
+    grid-template-columns: 1fr 1fr;
+  }
+}

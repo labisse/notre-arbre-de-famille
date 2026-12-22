@@ -1,0 +1,17 @@
+name: Une idée
+description: Proposer une amélioration.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "**Cette page est publique.** Prenez vos exemples dans la famille fictive."
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Quel besoin, pour qui ?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Que proposez-vous ?

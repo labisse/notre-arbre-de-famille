@@ -1,0 +1,38 @@
+name: Un problème
+description: Quelque chose ne fonctionne pas comme prévu.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Cette page est publique.** Ne collez aucun nom, date, acte ou capture de votre vraie famille : reproduisez le problème avec `python3 scripts/creer_demo.py`."
+  - type: textarea
+    id: constat
+    attributes:
+      label: Que se passe-t-il, et qu'attendiez-vous ?
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Comment le reproduire ?
+      placeholder: "1. Ouvrir…"
+    validations:
+      required: true
+  - type: dropdown
+    id: partie
+    attributes:
+      label: Partie concernée
+      options: [Application, Mode Claude Code, Mode API, Mise en ligne, Documentation]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Système, navigateur et version de Python
+  - type: checkboxes
+    id: prive
+    attributes:
+      label: Données privées
+      options:
+        - label: Mon message ne contient ni donnée familiale réelle, ni clé d'API.
+          required: true

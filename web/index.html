@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr" data-theme="clair">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Notre arbre de famille</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icone.png" />
+    <link rel="stylesheet" href="/styles/tokens.css" />
+    <link rel="stylesheet" href="/styles/base.css" />
+    <link rel="stylesheet" href="/styles/arbre.css" />
+    <link rel="stylesheet" href="/styles/fiche.css" />
+    <link rel="stylesheet" href="/styles/formulaires.css" />
+    <link rel="stylesheet" href="/styles/depart.css" />
+    <script type="module" src="/js/app.js"></script>
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+
+    <header class="entete">
+      <div class="entete__titre">
+        <p class="entete__surtitre">Histoire de famille</p>
+        <h1>Notre arbre</h1>
+      </div>
+      <div class="recherche" role="search">
+        <label for="recherche">Chercher une personne</label>
+        <input id="recherche" type="search" autocomplete="off" placeholder="Un prénom, un nom…" />
+        <ul id="resultats" class="recherche__resultats" hidden></ul>
+      </div>
+      <nav id="navigation" class="entete__actions" aria-label="Navigation principale"></nav>
+    </header>
+
+    <main id="contenu">
+      <div id="vue-arbre" class="plan" hidden>
+        <section class="plan__arbre" aria-label="Arbre de famille">
+          <div id="outils" class="outils"></div>
+          <div id="arbre" class="arbre" tabindex="0" aria-label="Arbre : faites défiler pour voir toute la famille"></div>
+          <ul class="legende" aria-label="Légende">
+            <li><span class="legende__trait legende__trait--paternel"></span>Côté du père</li>
+            <li><span class="legende__trait legende__trait--maternel"></span>Côté de la mère</li>
+            <li><span class="legende__statut statut--verifie" aria-hidden="true">✓</span>Vérifié</li>
+            <li><span class="legende__statut statut--famille" aria-hidden="true">♥</span>Famille</li>
+            <li><span class="legende__statut statut--arbre_en_ligne" aria-hidden="true">?</span>Arbre en ligne</li>
+            <li><span class="legende__statut statut--a_completer" aria-hidden="true">…</span>À compléter</li>
+          </ul>
+        </section>
+        <aside id="fiche" class="fiche" aria-label="Fiche de la personne affichée"></aside>
+      </div>
+      <div id="vue-validation" class="validation" hidden></div>
+      <div id="vue-depart" class="depart" hidden></div>
+      <div id="vue-vide" class="accueil" hidden></div>
+    </main>
+
+    <footer class="pied">
+      <a class="bouton bouton--discret" href="#/depart" data-gestion>Famille proche</a>
+      <a class="bouton bouton--discret" href="/api/export/gedcom" data-gestion>Exporter l'arbre (GEDCOM)</a>
+      <a class="bouton bouton--discret" href="/" data-gestion>Voir comme la famille</a>
+      <button id="taille" type="button" class="bouton bouton--discret">Texte plus grand</button>
+      <button id="theme" type="button" class="bouton bouton--discret">Couleurs claires ou sombres</button>
+    </footer>
+
+    <div id="annonce" class="annonce" role="status" aria-live="polite" data-visible="non"></div>
+  </body>
+</html>

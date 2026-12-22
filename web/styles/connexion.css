@@ -1,0 +1,43 @@
+/* Page du mot de passe (version en ligne). */
+
+.connexion {
+  padding: var(--espace-4);
+}
+
+.connexion main {
+  width: 100%;
+  flex: 0 0 auto;
+  justify-items: stretch;
+}
+
+.connexion__formulaire {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.connexion__formulaire label {
+  font-weight: 700;
+}
+
+.connexion__formulaire input[type="password"] {
+  width: 100%;
+  min-height: var(--cible);
+  padding: var(--espace-2) var(--espace-3);
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-s);
+  background: var(--fond);
+  color: var(--encre);
+  font: inherit;
+}
+
+.connexion__formulaire .bouton,
+.connexion .accueil > .bouton {
+  justify-content: center;
+}
+
+.connexion__erreur {
+  padding: var(--espace-3);
+  border-radius: var(--rayon-s);
+  background: var(--alerte-fond);
+  font-weight: 700;
+}

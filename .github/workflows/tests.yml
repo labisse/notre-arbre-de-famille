@@ -1,0 +1,66 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.version }}
+      - name: Tests sans dépendance
+        run: python -m unittest discover -s tests -t .
+      - name: Mode API avec le vrai client (aucun appel extérieur)
+        run: |
+          pip install -r requirements-api.txt
+          python -m unittest -v tests.test_assistant_client
+      - name: Démonstration
+        run: python scripts/creer_demo.py
+
+  javascript:
+    name: JavaScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm test
+
+  donnees-privees:
+    name: Aucune donnée familiale suivie
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Vérifier donnees/, les bases, les exports et les secrets
+        run: |
+          interdits=$(git ls-files | grep -E '^donnees/|\.(sqlite|ged|jpe?g)|(^|/)\.env' | grep -vxE 'donnees/\.gitkeep|\.env\.example' || true)
+          if [ -n "$interdits" ]; then
+            echo "Fichiers à ne pas publier :"
+            echo "$interdits"
+            exit 1
+          fi
+          if git grep -E 'sk-ant-[A-Za-z0-9_-]{20,}'; then
+            echo "Une clé d'API semble présente."
+            exit 1
+          fi

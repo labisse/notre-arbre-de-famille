@@ -1,0 +1,49 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "arbre",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "serveur.py"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "arbre-demo",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "ARBRE_BASE=donnees/demo.sqlite",
+        "ARBRE_PORT=8766",
+        "python3",
+        "serveur.py"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "arbre-apercu",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "ARBRE_BASE=donnees/apercu.sqlite",
+        "ARBRE_PORT=8767",
+        "python3",
+        "serveur.py"
+      ],
+      "port": 8767
+    },
+    {
+      "name": "arbre-mot-de-passe",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "ARBRE_BASE=donnees/demo.sqlite",
+        "ARBRE_PORT=8768",
+        "ARBRE_ORIGINE_PUBLIQUE=http://localhost:8768",
+        "ARBRE_MOT_DE_PASSE_FAMILLE=demo-famille-fictive",
+        "ARBRE_MOT_DE_PASSE_GESTION=demo-gestion-fictive",
+        "python3",
+        "serveur.py"
+      ],
+      "port": 8768
+    }
+  ]
+}
