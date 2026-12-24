@@ -67,6 +67,11 @@ export function prenomUsuel(personne) {
   return personne.prenoms.split(/\s+/)[0] || "";
 }
 
+/** Prénom usuel, ou nom complet si le prénom est inconnu. */
+export function nomCourt(personne) {
+  return prenomUsuel(personne) || nomComplet(personne);
+}
+
 /** Prénoms et nom en capitales, ou « Personne sans nom ». */
 export function nomComplet(personne) {
   const morceaux = [personne.prenoms, personne.nom.toUpperCase()].filter(Boolean);

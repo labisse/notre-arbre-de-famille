@@ -1,0 +1,320 @@
+/* Écran « Éventail » : le dessin et la frise à gauche, la personne choisie et la légende à droite. */
+
+.eventail:not([hidden]) {
+  position: relative; /* repère de l'étiquette */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 24rem);
+  height: 100%;
+}
+
+.eventail__gauche {
+  display: grid;
+  grid-template-rows: auto minmax(22rem, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto; /* écran bas : l'éventail garde sa taille, la frise se rejoint en défilant */
+}
+
+.eventail__titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-4);
+  padding: var(--espace-3) var(--espace-4) 0;
+}
+
+.eventail__titre h2 {
+  font-size: var(--texte-xl);
+  font-style: italic;
+}
+
+.eventail__titre h2:focus-visible {
+  box-shadow: none; /* reçoit le focus à l'arrivée sur la page, sans être un bouton */
+}
+
+.eventail__scene {
+  overflow: hidden;
+}
+
+.eventail__plan,
+.eventail__barres {
+  display: block;
+}
+
+.eventail__plan {
+  max-height: 100%; /* fenêtre raccourcie : le dessin rétrécit au lieu d'être coupé */
+}
+
+/* Couleur de chaque branche ; les parents, communs à deux branches, restent neutres. */
+[data-branche] {
+  --teinte: var(--encre-douce);
+}
+
+[data-branche="4"] {
+  --teinte: var(--branche-4);
+}
+
+[data-branche="5"] {
+  --teinte: var(--branche-5);
+}
+
+[data-branche="6"] {
+  --teinte: var(--branche-6);
+}
+
+[data-branche="7"] {
+  --teinte: var(--branche-7);
+}
+
+/* ---------- Le dessin ---------- */
+
+.eventail__cercle {
+  fill: none;
+  stroke: var(--trait-leger);
+}
+
+.eventail__case {
+  fill: var(--teinte);
+  stroke: var(--fond);
+  stroke-width: 1.5px;
+  cursor: pointer;
+  transition: opacity var(--duree-rapide) linear;
+}
+
+.eventail__case--a-verifier {
+  fill: color-mix(in srgb, var(--teinte) 22%, var(--fond));
+}
+
+.eventail__case:hover {
+  opacity: 0.72;
+}
+
+.eventail__case:focus {
+  outline: none; /* la case choisie a déjà son contour */
+}
+
+.eventail__case:focus-visible {
+  box-shadow: none;
+  stroke: var(--encre);
+  stroke-width: 5px;
+}
+
+.eventail__lignee {
+  fill: none;
+  stroke: var(--encre);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.eventail__choisie {
+  stroke-width: 5px;
+}
+
+.eventail text {
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.eventail__nom {
+  fill: var(--sur-encre);
+}
+
+.eventail__nom--a-verifier {
+  fill: var(--encre);
+}
+
+.eventail__branche {
+  fill: var(--encre);
+  font-family: var(--police-titre);
+  font-size: var(--texte-l);
+}
+
+.eventail text.eventail__annee {
+  fill: var(--encre-douce);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.eventail text.eventail__annee--debut {
+  text-anchor: start;
+}
+
+.eventail__coeur {
+  fill: var(--encre);
+}
+
+.eventail__centre {
+  fill: var(--encre);
+}
+
+.eventail__centre--dedans {
+  fill: var(--sur-encre);
+}
+
+/* ---------- La frise ---------- */
+
+.eventail__naissances {
+  padding: 0 var(--espace-4) var(--espace-2);
+}
+
+.eventail__naissances h3 {
+  font-family: var(--police-texte);
+  font-size: var(--texte-m);
+}
+
+.eventail__barre {
+  fill: var(--teinte);
+}
+
+.eventail__colonne {
+  fill: transparent;
+}
+
+.eventail__colonne:hover {
+  fill: color-mix(in srgb, var(--encre) 10%, transparent);
+}
+
+.eventail__socle {
+  stroke: var(--trait);
+}
+
+/* ---------- Le volet ---------- */
+
+.eventail__volet {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-4);
+  padding: var(--espace-4);
+  overflow-y: auto;
+  border-left: 2px solid var(--encre);
+  background: var(--surface);
+}
+
+.eventail__volet h3 {
+  font-size: var(--texte-l);
+}
+
+.eventail__compte strong {
+  display: block;
+  font-size: 3.6rem;
+  line-height: 1;
+}
+
+.eventail__choix {
+  display: grid;
+  gap: var(--espace-1);
+  padding: var(--espace-3) 0;
+  border-block: 2px solid var(--trait-leger);
+}
+
+.eventail__lien {
+  color: var(--encre-douce);
+}
+
+.eventail__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+  margin-top: var(--espace-2);
+}
+
+.eventail__branches {
+  display: grid;
+  gap: var(--espace-2);
+  margin-top: var(--espace-2);
+}
+
+.eventail .eventail__raccourci {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+.eventail__legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1) var(--espace-4);
+}
+
+.eventail__legende li {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.eventail__pastille {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 4px;
+}
+
+.eventail__pastille--pleine {
+  background: var(--teinte, var(--encre-douce));
+}
+
+.eventail__pastille--vide {
+  border: 2px solid var(--encre-douce);
+  background: color-mix(in srgb, var(--encre-douce) 22%, var(--fond));
+}
+
+.eventail__note {
+  color: var(--encre-douce);
+}
+
+.eventail__etiquette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  max-width: 24rem;
+  padding: var(--espace-2) var(--espace-3);
+  border-radius: var(--rayon-s);
+  background: var(--encre);
+  color: var(--sur-encre);
+  box-shadow: var(--ombre-forte);
+  pointer-events: none;
+}
+
+/* Téléphone et petite tablette : la personne choisie s'affiche juste sous l'éventail. */
+@media (max-width: 62rem) {
+  .eventail:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-4);
+    height: auto;
+    padding: var(--espace-3) var(--espace-4) var(--espace-5);
+  }
+
+  .eventail__gauche,
+  .eventail__volet {
+    display: contents;
+  }
+
+  .eventail__titre,
+  .eventail__naissances {
+    padding: 0;
+  }
+
+  .eventail__scene {
+    aspect-ratio: 1.45;
+    margin-inline: calc(-1 * var(--espace-3)); /* toute la largeur de l'écran */
+  }
+
+  .eventail__branche {
+    font-size: var(--texte-m);
+  }
+
+  .eventail__volet > *,
+  .eventail__naissances {
+    order: 1;
+  }
+
+  .eventail__volet > .eventail__choix {
+    order: 0;
+  }
+}

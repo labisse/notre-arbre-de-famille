@@ -23,6 +23,12 @@
   --danger: #9f241c;
   --alerte-fond: #ffe9b8;
 
+  /* Les quatre branches de l'éventail : tons froids côté père, tons chauds côté mère (contrôlés pour les daltoniens). */
+  --branche-4: #007a50;
+  --branche-5: #3a63b8;
+  --branche-6: #b8481f;
+  --branche-7: #8a3f8f;
+
   --police-titre: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --police-texte: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
 
@@ -70,6 +76,11 @@
   --a-completer: #b0b6c3;
   --danger: #ff9086;
   --alerte-fond: #4a3a10;
+
+  --branche-4: #1fa885;
+  --branche-5: #5b85e0;
+  --branche-6: #d9602f;
+  --branche-7: #b36bc0;
 
   --ombre-carte: 0 2px 3px rgb(0 0 0 / 0.4), 0 14px 22px -14px rgb(0 0 0 / 0.8);
   --ombre-forte: 0 3px 6px rgb(0 0 0 / 0.5), 0 22px 40px -18px rgb(0 0 0 / 0.9);

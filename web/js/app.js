@@ -11,6 +11,7 @@ import { ascendance, indexer } from "./parente.js";
 import { cranVoisin, disposer, zoomPourToutVoir } from "./disposition.js";
 import { dessinerArbre } from "./vue-arbre.js";
 import { dessinerDepart } from "./vue-depart.js";
+import { dessinerEventail } from "./vue-eventail.js";
 import { dessinerImpression } from "./vue-impression.js";
 import { dessinerValidation } from "./vue-validation.js";
 
@@ -22,6 +23,7 @@ const ZOOMS = [0.3, 0.45, 0.6, 0.8, 1, 1.25, 1.5]; // les deux plus petites : vu
 const ECHELLES = [1, 1.15, 1.3];
 const ROUTE_VALIDATION = "#/a-valider";
 const ROUTE_DEPART = "#/depart";
+const ROUTE_EVENTAIL = "#/eventail";
 
 const zone = (id) => document.getElementById(id);
 
@@ -35,6 +37,7 @@ let etat = Object.freeze({
   echelle: lireReglage("echelle", 1),
   theme: lireReglage("theme", "clair"),
   impression: Object.freeze({ etendue: "tout", taille: "moyenne", depuisArbre: false }),
+  choixEventail: null, // place de l'ancêtre montré à côté de l'éventail, retrouvée en y revenant
 });
 
 function majEtat(changements) {
@@ -52,6 +55,8 @@ function lireRoute() {
   if (trouve) return { vue: "arbre", id: Number(trouve[1]) };
   const aImprimer = location.hash.match(/^#\/imprimer\/(\d+)$/);
   if (aImprimer) return { vue: "impression", id: Number(aImprimer[1]) };
+  const surEventail = location.hash.match(/^#\/eventail(?:\/(\d+))?$/);
+  if (surEventail) return { vue: "eventail", id: surEventail[1] ? Number(surEventail[1]) : null };
   if (location.hash === ROUTE_VALIDATION && MODE === "gestion") return { vue: "validation", id: null };
   if (location.hash === ROUTE_DEPART && MODE === "gestion") return { vue: "depart", id: null };
   return { vue: "arbre", id: null };
@@ -70,7 +75,7 @@ function appliquerApparence() {
 }
 
 function montrer(vue) {
-  for (const nom of ["arbre", "impression", "validation", "depart", "vide"]) zone(`vue-${nom}`).hidden = nom !== vue;
+  for (const nom of ["arbre", "impression", "eventail", "validation", "depart", "vide"]) zone(`vue-${nom}`).hidden = nom !== vue;
   zone("papier").disabled = vue !== "impression";
 }
 
@@ -85,6 +90,7 @@ function dessinerNavigation(vue, courantId) {
   const elements = [
     boutonNav("← Retour", () => history.back()),
     racineId !== null && boutonNav("Point de départ", () => aller(racineId)),
+    racineId !== null && boutonNav("Éventail", () => { location.hash = ROUTE_EVENTAIL; }, { actif: vue === "eventail" }),
     vue === "arbre" && courantId !== null && boutonNav("Imprimer", () => {
       majEtat({ impression: Object.freeze({ ...etat.impression, depuisArbre: true }) });
       location.hash = `#/imprimer/${courantId}`;
@@ -315,7 +321,7 @@ async function afficherValidation() {
 }
 
 async function afficherArbre(id) {
-  const retourImpression = !zone("vue-impression").hidden;
+  const depuisAutreVue = ["impression", "eventail"].some((nom) => !zone(`vue-${nom}`).hidden);
   montrer("arbre");
   const changement = etat.courantId !== id;
   majEtat({ courantId: id });
@@ -330,7 +336,7 @@ async function afficherArbre(id) {
     numeros: etat.numeros,
     surChoix: aller,
   });
-  if (focusDansArbre || retourImpression) conteneur.querySelector(".carte--focus")?.focus({ preventScroll: true });
+  if (focusDansArbre || depuisAutreVue) conteneur.querySelector(".carte--focus")?.focus({ preventScroll: true });
   try {
     const detail = await api.personne(id);
     if (etat.courantId !== id) return; // une autre personne a été choisie entre-temps
@@ -364,6 +370,28 @@ function afficherImpression(id) {
   }
 }
 
+function afficherEventail(id) {
+  const conteneur = zone("vue-eventail");
+  const depuisAutreVue = conteneur.hidden;
+  montrer("eventail");
+  const centreId = etat.numeros.has(id) ? id : etat.index.racineId;
+  const nouveauCentre = conteneur.dataset.centre !== String(centreId);
+  dessinerEventail(conteneur, {
+    index: etat.index,
+    numeros: etat.numeros,
+    centreId,
+    choixNumero: etat.choixEventail,
+    surChoix: (choixEventail) => majEtat({ choixEventail }),
+    surCentre: (cible) => { location.hash = cible === etat.index.racineId ? ROUTE_EVENTAIL : `${ROUTE_EVENTAIL}/${cible}`; },
+    surPersonne: aller,
+  });
+  conteneur.dataset.centre = String(centreId);
+  if (depuisAutreVue || nouveauCentre) {
+    zone("contenu").scrollTop = 0;
+    conteneur.querySelector("h2").focus({ preventScroll: !nouveauCentre });
+  }
+}
+
 async function rendre() {
   const route = lireRoute();
   const { index, arbre } = etat;
@@ -372,8 +400,20 @@ async function rendre() {
   if (route.vue === "depart") return afficherDepart();
   if (!etat.arbre.personnes.length) return afficherVide();
   if (route.vue === "validation") return afficherValidation();
+  if (route.vue === "eventail" && index.racineId !== null) return afficherEventail(route.id);
   if (route.vue === "impression") return afficherImpression(id);
   return afficherArbre(id);
+}
+
+/** L'éventail dépend de la place disponible : il se redessine quand la fenêtre change de largeur. */
+function suivreLargeur(conteneur, redessiner) {
+  let largeur = conteneur.clientWidth;
+  new ResizeObserver(() => {
+    const nouvelle = conteneur.clientWidth;
+    if (nouvelle === 0 || nouvelle === largeur) return; // 0 : une autre page est affichée
+    largeur = nouvelle;
+    requestAnimationFrame(redessiner);
+  }).observe(conteneur);
 }
 
 async function demarrer() {
@@ -393,6 +433,10 @@ async function demarrer() {
   installerReglages();
   window.addEventListener("hashchange", rendre);
   await rendre();
+  suivreLargeur(zone("vue-eventail"), () => {
+    const { vue, id } = lireRoute();
+    if (vue === "eventail") afficherEventail(id);
+  });
 }
 
 demarrer();

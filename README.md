@@ -95,6 +95,9 @@ Chaque fiche porte l'un de ces quatre statuts, toujours visible :
 
 - **Arbre interactif** : un appui sur une carte recentre l'arbre. Générations et taille réglables, bouton
   « Tout voir ».
+- **Éventail des ancêtres** : toutes les générations d'un coup d'œil, une couleur par grand-parent. Plus une case est
+  loin du centre, plus la naissance est ancienne ; les cases pâles restent à vérifier. En dessous, une frise des
+  naissances connues ([aperçu](docs/images/eventail.png)).
 - **Impression sur plusieurs feuilles** : l'arbre est découpé en feuilles A4 numérotées, à assembler. Trois
   tailles, nombre de feuilles annoncé et aperçu avant d'imprimer.
 - **Fiches en phrases simples** : la vie, la famille, les documents et leur image, les souvenirs, le lien de
