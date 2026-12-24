@@ -6,7 +6,7 @@ import { confirmer } from "./dialogue.js";
 import { annoncer, ecrireReglage, h, lireReglage } from "./dom.js";
 import { dessinerFiche } from "./fiche.js";
 import * as formulaires from "./formulaires.js";
-import { chercherPersonnes, nomComplet, periodeDeVie, prenomUsuel } from "./format.js";
+import { chercherPersonnes, nomComplet, periodeDeVie, prenomUsuel, questionRetraitParent } from "./format.js";
 import { ascendance, chemin, indexer } from "./parente.js";
 import { cranVoisin, disposer, zoomPourToutVoir } from "./disposition.js";
 import { dessinerArbre } from "./vue-arbre.js";
@@ -284,6 +284,13 @@ const actions = Object.freeze({
       .sort((a, b) => nomComplet(a).localeCompare(nomComplet(b), "fr"));
     const proche = await formulaires.ajouterProche(personne, lien, { existantes, conjoints });
     if (proche) await rafraichir(`${nomComplet(proche)} est dans l'arbre.`);
+  },
+  retirerParent: async (personne, role) => {
+    const parent = etat.index.parId.get(personne[`${role}_id`]);
+    const { titre, message } = questionRetraitParent(personne, parent, role);
+    if (await confirmer(titre, message, "Retirer le lien")) {
+      await tenter(() => api.changerParent(personne.id, role, null), "Le lien est retiré. Les deux fiches restent dans l'arbre.");
+    }
   },
   ajouterSource: async (personne) => {
     if (await formulaires.ajouterSource(personne)) await rafraichir("Le document est ajouté à la fiche.");

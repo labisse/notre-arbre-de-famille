@@ -256,3 +256,13 @@ export function chercherPersonnes(personnes, saisie, limite = 8) {
     .slice(0, limite)
     .map(({ personne }) => personne);
 }
+
+/** Question posée avant de retirer un parent : qui est concerné, et comment refaire le lien. */
+export function questionRetraitParent(enfant, parent, role) {
+  const [possessif, article] = role === "pere" ? ["son père", "le père"] : ["sa mère", "la mère"];
+  return {
+    titre: `Retirer le lien avec ${possessif} ?`,
+    message: `${nomComplet(parent)} ne sera plus ${article} ${deNom(nomComplet(enfant))}. `
+      + `Les deux fiches restent dans l'arbre. Pour refaire le lien : « Ajouter ${possessif} ».`,
+  };
+}

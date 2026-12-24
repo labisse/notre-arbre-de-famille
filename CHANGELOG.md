@@ -3,6 +3,11 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions selon
 [SemVer](https://semver.org/lang/fr/).
 
+## [1.3.1] - 2026-12-24
+
+- Sur une fiche, en gestion : bouton pour retirer le lien avec le père ou la mère, après confirmation. Les deux fiches
+  restent dans l'arbre et le lien peut être refait.
+
 ## [1.3.0] - 2026-12-24
 
 - Arbre simple, affiché à l'ouverture : une personne et ses proches, toujours dans la largeur de l'écran. L'arbre d'avant

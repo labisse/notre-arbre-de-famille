@@ -14,6 +14,7 @@ import {
   periodeDeVie,
   phraseDeces,
   phraseNaissance,
+  questionRetraitParent,
 } from "../../web/js/format.js";
 import { ascendance, coteDe, familleProche, fratrie, indexer, lienAvec } from "../../web/js/parente.js";
 
@@ -254,4 +255,16 @@ test("carte regardée disparue ou zone cachée : on se recentre comme avant", ()
   assert.equal(defilementStable({ avant: plan(1), apres: plan(1, [deuxCartes[0]]), vue }), null);
   assert.equal(defilementStable({ avant: plan(1), apres: plan(1.5), vue: { ...vue, largeur: 0 } }), null);
   assert.equal(defilementStable({ avant: undefined, apres: plan(1), vue }), null);
+});
+
+test("retirer un parent : la question nomme les deux personnes et dit comment revenir en arrière", () => {
+  const enfant = { prenoms: "Julien", nom: "Martin", sexe: "H" };
+  const pere = questionRetraitParent(enfant, { prenoms: "Louis", nom: "Martin" }, "pere");
+  assert.equal(pere.titre, "Retirer le lien avec son père ?");
+  assert.match(pere.message, /^Louis MARTIN ne sera plus le père de Julien MARTIN\./);
+  assert.match(pere.message, /Les deux fiches restent dans l'arbre/);
+  assert.match(pere.message, /« Ajouter son père »/);
+  const mere = questionRetraitParent({ ...enfant, prenoms: "Émilie" }, { prenoms: "Anne", nom: "Petit" }, "mere");
+  assert.equal(mere.titre, "Retirer le lien avec sa mère ?");
+  assert.match(mere.message, /^Anne PETIT ne sera plus la mère d'Émilie MARTIN\./);
 });

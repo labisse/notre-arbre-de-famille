@@ -126,6 +126,10 @@ function actionsGestion(personne, estRacine, actions) {
     !personne.vivant && !personne.deces_date &&
       bouton("Chercher dans le fichier des décès (depuis 1970)", () => actions.rechercherDeces(personne)),
     !estRacine && bouton("En faire le point de départ de l'arbre", () => actions.definirRacine(personne)),
+    personne.pere_id !== null &&
+      bouton("Retirer le lien avec son père", () => actions.retirerParent(personne, "pere"), "bouton bouton--discret"),
+    personne.mere_id !== null &&
+      bouton("Retirer le lien avec sa mère", () => actions.retirerParent(personne, "mere"), "bouton bouton--discret"),
     bouton("Supprimer cette personne", () => actions.supprimer(personne), "bouton bouton--discret"),
   );
 }

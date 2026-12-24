@@ -188,6 +188,20 @@ class TestIntegrite(BaseApi):
         detail = self.appeler("GET", f"/api/personnes/{enfant['id']}").corps["donnees"]
         self.assertEqual(detail["pere_id"], pere["id"])
 
+    def test_retirer_un_parent_garde_les_deux_fiches_et_l_autre_parent(self) -> None:
+        enfant = self.creer(prenoms="Julien", sexe="H")
+        chemin = f"/api/personnes/{enfant['id']}"
+        pere = self.appeler("POST", f"{chemin}/proches", {"lien": "pere", "personne": {"prenoms": "Louis"}}).corps["donnees"]
+        mere = self.appeler("POST", f"{chemin}/proches", {"lien": "mere", "personne": {"prenoms": "Anne"}}).corps["donnees"]
+        reponse = self.appeler("PUT", f"{chemin}/parents", {"role": "pere", "parent_id": None})
+        self.assertEqual(reponse.code, 200)
+        relu = self.appeler("GET", chemin).corps["donnees"]
+        self.assertEqual((relu["pere_id"], relu["mere_id"]), (None, mere["id"]))
+        self.assertEqual(self.appeler("GET", f"/api/personnes/{pere['id']}").code, 200)
+        # Une erreur se répare : le même lien peut être refait.
+        self.appeler("PUT", f"{chemin}/parents", {"role": "pere", "parent_id": pere["id"]})
+        self.assertEqual(self.appeler("GET", chemin).corps["donnees"]["pere_id"], pere["id"])
+
     def test_point_de_depart_protege(self) -> None:
         racine = self.creer()
         autre = self.creer(prenoms="Autre")

@@ -108,7 +108,8 @@ Chaque fiche porte l'un de ces quatre statuts, toujours visible :
   tailles, nombre de feuilles annoncé et aperçu avant d'imprimer.
 - **Fiches en phrases simples** : la vie, la famille, les documents et leur image, les souvenirs, le lien de
   parenté et le chemin qui relie la personne au point de départ.
-- **Saisie manuelle** : dates partielles ou approximatives (« 1948 », « vers 1920 »).
+- **Saisie manuelle** : dates partielles ou approximatives (« 1948 », « vers 1920 »). Un parent relié par erreur se retire
+  sans effacer sa fiche.
 - **Fichier des décès de l'INSEE** (depuis 1970), interrogé depuis une fiche par le service public matchID.
 - **Souvenirs** : la famille raconte ou signale une erreur ; un souvenir s'affiche après relecture.
 - **Export GEDCOM** vers Geneanet, Heredis, Gramps, etc.
