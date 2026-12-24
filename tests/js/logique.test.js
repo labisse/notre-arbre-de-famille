@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { cranVoisin, disposer, DIMENSIONS, zoomPourToutVoir } from "../../web/js/disposition.js";
+import { cranVoisin, defilementStable, disposer, DIMENSIONS, zoomPourToutVoir } from "../../web/js/disposition.js";
 import {
   ageAuDeces,
   assemblerDate,
@@ -210,4 +210,48 @@ test("crans de taille autour d'un zoom quelconque", () => {
   assert.equal(cranVoisin(crans, 0.15, -1), null);
   assert.equal(cranVoisin(crans, 0.15, 1), 0.3);
   assert.equal(cranVoisin(crans, 1.5, 1), null);
+});
+
+// ---------- Garder sous les yeux la partie regardée ----------
+
+const L = DIMENSIONS.largeur;
+const H = DIMENSIONS.hauteur;
+const ECRAN = { largeur: 800, hauteur: 600 };
+const deuxCartes = [
+  { cle: "a0", id: 1, x: 100, y: 1500, role: "focus" },
+  { cle: "a1", id: 2, x: 3000, y: 200, role: "ancetre" },
+];
+const plan = (zoom, cartes = deuxCartes) => ({ cartes, zoom, largeur: 4000, hauteur: 2000 });
+const aLEcran = (carte, zoom, vue) => ({ x: (carte.x + L / 2) * zoom - vue.gauche, y: (carte.y + H / 2) * zoom - vue.haut });
+
+test("changer de taille : la carte regardée ne bouge pas à l'écran", () => {
+  const vue = { ...ECRAN, gauche: 2650, haut: 0 }; // loin de la personne de départ
+  const avant = aLEcran(deuxCartes[1], 1, vue);
+  for (const zoom of [0.6, 1.25, 1.5]) {
+    const place = defilementStable({ avant: plan(1), apres: plan(zoom), vue });
+    const apres = aLEcran(deuxCartes[1], zoom, place);
+    assert.ok(Math.abs(apres.x - avant.x) < 0.01 && Math.abs(apres.y - avant.y) < 0.01, `zoom ${zoom}`);
+  }
+});
+
+test("changer de taille depuis « Tout voir » : tient compte du centrage de l'arbre", () => {
+  const vue = { ...ECRAN, gauche: 0, haut: 0 };
+  const petit = { ...plan(0.1), cartes: [deuxCartes[1]] }; // 400 x 200 px, centré avec 200 px de marge de chaque côté
+  const place = defilementStable({ avant: petit, apres: { ...petit, zoom: 1 }, vue });
+  assert.equal((3000 + L / 2) - place.gauche, 200 + (3000 + L / 2) * 0.1);
+  assert.equal((200 + H / 2) - place.haut, 200 + (200 + H / 2) * 0.1);
+});
+
+test("changer de générations : retrouve la carte regardée, même déplacée", () => {
+  const vue = { ...ECRAN, gauche: 2650, haut: 0 };
+  const deplacees = [{ ...deuxCartes[0], cle: "a4" }, { ...deuxCartes[1], cle: "a7", x: 3500, y: 400 }];
+  const place = defilementStable({ avant: plan(1), apres: plan(1, deplacees), vue });
+  assert.deepEqual(place, { gauche: 3150, haut: 200 });
+});
+
+test("carte regardée disparue ou zone cachée : on se recentre comme avant", () => {
+  const vue = { ...ECRAN, gauche: 2650, haut: 0 };
+  assert.equal(defilementStable({ avant: plan(1), apres: plan(1, [deuxCartes[0]]), vue }), null);
+  assert.equal(defilementStable({ avant: plan(1), apres: plan(1.5), vue: { ...vue, largeur: 0 } }), null);
+  assert.equal(defilementStable({ avant: undefined, apres: plan(1), vue }), null);
 });

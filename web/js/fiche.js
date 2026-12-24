@@ -2,10 +2,10 @@
 
 import { h, remplir } from "./dom.js";
 import {
-  dateLongue, deNom, domaineDe, nomComplet, periodeDeVie, phraseDeces, phraseNaissance, prenomUsuel, STATUTS, TYPES_SOURCE,
+  dateLongue, deNom, domaineDe, nomComplet, nomCourt, periodeDeVie, phraseDeces, phraseNaissance, STATUTS, TYPES_SOURCE,
 } from "./format.js";
 import { imageActe } from "./image-acte.js";
-import { fratrie, lienAvec, parentsDe } from "./parente.js";
+import { chemin, fratrie, lienAvec, parentsDe } from "./parente.js";
 
 function boutonPersonne(personne, precision, surChoix) {
   return h(
@@ -18,6 +18,21 @@ function boutonPersonne(personne, precision, surChoix) {
       h("span", { classe: "proche__detail" }, [precision, periodeDeVie(personne)].filter(Boolean).join(" · ")),
     ),
   );
+}
+
+/** Bouton qui déplie le chemin, de proche en proche, entre le point de départ et la personne. */
+function cheminDepuis(racine, personne, index, surChoix) {
+  const etapes = racine ? chemin(index, racine.id, personne.id) : null;
+  if (!etapes || etapes.length < 3) return null; // un proche direct : la phrase au-dessus suffit
+  return h("details", { classe: "chemin" },
+    h("summary", { classe: "bouton" }, `Le chemin depuis ${nomCourt(racine)}`),
+    h("ol", { classe: "proches chemin__etapes" }, etapes.map(({ id, lien }) => {
+      const etape = index.parId.get(id);
+      return h("li", {},
+        h("button", { type: "button", classe: "proche", "aria-current": id === personne.id ? "true" : null, onclick: () => surChoix(id) },
+          lien && h("span", { classe: "proche__detail" }, lien),
+          h("span", { classe: "proche__nom" }, nomComplet(etape))));
+    })));
 }
 
 function groupeProches(titre, elements) {
@@ -127,7 +142,7 @@ export function dessinerFiche(conteneur, { detail, index, numeros, mode, actions
   const lien = racine ? lienAvec(index, racine.id, detail.id, numeros) : null;
   const phraseLien =
     lien && detail.id !== racine.id
-      ? `${lien.libelle.charAt(0).toUpperCase()}${lien.libelle.slice(1)} ${deNom(prenomUsuel(racine) || nomComplet(racine))}`
+      ? `${lien.libelle.charAt(0).toUpperCase()}${lien.libelle.slice(1)} ${deNom(nomCourt(racine))}`
       : lien
         ? "Point de départ de l'arbre"
         : "";
@@ -143,6 +158,7 @@ export function dessinerFiche(conteneur, { detail, index, numeros, mode, actions
       h("p", { classe: `badge statut--${detail.statut}` },
         h("span", { classe: "badge__icone", "aria-hidden": "true" }, statut.icone), statut.libelle),
       h("p", { classe: "fiche__explication" }, statut.explication),
+      cheminDepuis(racine, detail, index, actions.choisir),
     ),
     h(
       "section",

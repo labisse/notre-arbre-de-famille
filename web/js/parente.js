@@ -173,3 +173,37 @@ export function lienAvec(index, racineId, cibleId, numeros = ascendance(index, r
   }
   return null;
 }
+
+/**
+ * Chemin le plus court du point de départ à une personne, de proche en proche.
+ * À longueur égale, on passe par les parents, puis les enfants, puis les conjoints.
+ * @returns {{id: number, lien: string|null}[] | null} `lien` : ce que la personne est pour la précédente ; null sans lien connu
+ */
+export function chemin(index, racineId, cibleId) {
+  if (!index.parId.has(racineId) || !index.parId.has(cibleId)) return null;
+  const voisins = (id) => {
+    const { pere_id: pereId, mere_id: mereId } = index.parId.get(id);
+    return [
+      [pereId, () => "son père"],
+      [mereId, () => "sa mère"],
+      ...(index.enfants.get(id) || []).map((enfantId) => [enfantId, (p) => selonSexe(p, "son fils", "sa fille", "son enfant")]),
+      ...(index.conjoints.get(id) || []).map((conjoint) => [conjoint.id, (p) => selonSexe(p, "son mari", "sa femme", "son conjoint")]),
+    ].filter(([voisinId]) => index.parId.has(voisinId));
+  };
+  const venuDe = new Map([[racineId, null]]);
+  const file = [racineId];
+  for (const id of file) { // la file s'allonge pendant le parcours : on explore de proche en proche
+    if (id === cibleId) break;
+    for (const [voisinId, nommer] of voisins(id)) {
+      if (venuDe.has(voisinId)) continue;
+      venuDe.set(voisinId, { id, lien: nommer(index.parId.get(voisinId)) });
+      file.push(voisinId);
+    }
+  }
+  if (!venuDe.has(cibleId)) return null;
+  const remonter = (id) => {
+    const etape = venuDe.get(id);
+    return etape ? [...remonter(etape.id), { id, lien: etape.lien }] : [{ id, lien: null }];
+  };
+  return remonter(cibleId);
+}

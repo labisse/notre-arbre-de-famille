@@ -269,7 +269,7 @@
 
 @media (max-width: 62rem) {
   .plan {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     height: auto;
   }
 
@@ -279,4 +279,54 @@
     flex: none;
     overscroll-behavior: auto; /* au bout de l'arbre, le doigt fait défiler la page */
   }
+}
+
+/* ---------- Arbre simple : ajusté à l'écran, textes un peu plus grands ---------- */
+
+.outils__aide {
+  flex: 1 1 14rem;
+  color: var(--encre-douce);
+}
+
+.arbre__plan--simple .carte {
+  gap: 1px;
+  padding-block: 6px;
+}
+
+.arbre__plan--simple .carte__nom {
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.arbre__plan--simple .carte__dates {
+  margin-right: -30px; /* passe sous la pastille de statut */
+  font-size: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 26rem) {
+  .arbre__plan--simple .carte {
+    padding-left: 10px;
+  }
+
+  .arbre__plan--simple .carte__dates {
+    font-size: 16px;
+  }
+}
+
+.carte__retour {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  padding: 1px 10px;
+  border: 2px solid var(--encre);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--fond);
+  color: var(--encre);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
 }

@@ -3,6 +3,16 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions selon
 [SemVer](https://semver.org/lang/fr/).
 
+## [1.3.0] - 2026-12-24
+
+- Arbre simple, affiché à l'ouverture : une personne et ses proches, toujours dans la largeur de l'écran. L'arbre d'avant
+  reste disponible avec le bouton « Arbre complet ».
+- Page « Familles » : les branches des quatre grands-parents, puis tous les noms de A à Z.
+- Carte de France des communes de naissance et de décès, servie par l'application, sans service extérieur.
+- Sur chaque fiche, le chemin qui relie la personne au point de départ.
+- Recherche : les débuts de mots passent en premier, et un bouton montre tous les résultats.
+- Changer la taille de l'arbre complet garde à l'écran la partie que l'on regardait.
+
 ## [1.2.0] - 2026-12-24
 
 - Éventail des ancêtres : une couleur par grand-parent, la distance au centre suit l'année de naissance, les cases

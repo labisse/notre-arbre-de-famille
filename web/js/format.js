@@ -240,14 +240,19 @@ export function sansAccents(texte) {
   return texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-/** Personnes dont le nom contient tous les mots tapés, accents et majuscules ignorés. */
+/** Personnes dont le nom contient tous les mots saisis : débuts de mots d'abord, puis les plus proches de nous. */
 export function chercherPersonnes(personnes, saisie, limite = 8) {
   const mots = sansAccents(saisie).split(/\s+/).filter(Boolean);
   if (!mots.length) return [];
-  return personnes
-    .filter((personne) => {
-      const cible = sansAccents(`${personne.prenoms} ${personne.nom}`);
-      return mots.every((mot) => cible.includes(mot));
-    })
-    .slice(0, limite);
+  const trouvees = personnes.flatMap((personne) => {
+    const cible = sansAccents(`${personne.prenoms} ${personne.nom}`);
+    if (!mots.every((mot) => cible.includes(mot))) return [];
+    const morceaux = cible.split(/[\s'-]+/);
+    const debutDeMot = mots.every((mot) => morceaux.some((morceau) => morceau.startsWith(mot)));
+    return [{ personne, rang: debutDeMot ? 0 : 1, an: annee(personne.naissance_date) ?? annee(personne.deces_date) ?? 0 }];
+  });
+  return trouvees
+    .sort((a, b) => a.rang - b.rang || b.an - a.an)
+    .slice(0, limite)
+    .map(({ personne }) => personne);
 }

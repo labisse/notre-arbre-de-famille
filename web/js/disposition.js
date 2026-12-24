@@ -160,3 +160,33 @@ export function cranVoisin(crans, zoom, sens) {
   if (!candidats.length) return null;
   return sens < 0 ? Math.max(...candidats) : Math.min(...candidats);
 }
+
+/**
+ * Défilement qui laisse à la même place, à l'écran, la carte la plus proche du milieu de la zone :
+ * en changeant de taille ou de générations, on garde sous les yeux la partie que l'on regardait.
+ * @param {{avant?: {cartes: object[], largeur: number, hauteur: number, zoom: number},
+ *   apres: {cartes: object[], zoom: number},
+ *   vue: {gauche: number, haut: number, largeur: number, hauteur: number}}} options
+ *   `vue` : défilement d'avant et taille de la zone à l'écran
+ * @returns {{gauche: number, haut: number} | null} `null` si la carte regardée n'est plus affichée
+ */
+export function defilementStable({ avant, apres, vue }, dims = DIMENSIONS) {
+  if (!avant?.cartes.length || vue.largeur <= 0 || vue.hauteur <= 0) return null;
+  // Un arbre plus petit que la zone y est centré : cette marge compte dans la position à l'écran.
+  const margeX = Math.max(0, (vue.largeur - avant.largeur * avant.zoom) / 2);
+  const margeY = Math.max(0, (vue.hauteur - avant.hauteur * avant.zoom) / 2);
+  const placees = avant.cartes.map((carte) => {
+    const x = margeX + (carte.x + dims.largeur / 2) * avant.zoom - vue.gauche;
+    const y = margeY + (carte.y + dims.hauteur / 2) * avant.zoom - vue.haut;
+    return { carte, x, y, ecart: Math.hypot(x - vue.largeur / 2, y - vue.hauteur / 2) };
+  });
+  const regardee = placees.reduce((proche, placee) => (placee.ecart < proche.ecart ? placee : proche));
+  const { id, cle } = regardee.carte;
+  const retrouvee = apres.cartes.find((carte) => carte.id === id && carte.cle === cle)
+    ?? apres.cartes.find((carte) => carte.id === id);
+  if (!retrouvee) return null;
+  return {
+    gauche: (retrouvee.x + dims.largeur / 2) * apres.zoom - regardee.x,
+    haut: (retrouvee.y + dims.hauteur / 2) * apres.zoom - regardee.y,
+  };
+}

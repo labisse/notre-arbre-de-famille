@@ -214,6 +214,11 @@ ul {
   overflow-y: auto;
 }
 
+.recherche__tout {
+  width: 100%;
+  margin-top: var(--espace-2);
+}
+
 .recherche__vide {
   padding: var(--espace-3);
   color: var(--encre-douce);
@@ -294,25 +299,22 @@ body[data-mode="famille"] [data-gestion] {
 /* Écran moyen : boutons plus serrés, pour garder la navigation sur une ligne. */
 @media (max-width: 84rem) {
   .entete {
+    grid-template-columns: auto minmax(9rem, 1fr) auto;
     column-gap: var(--espace-4);
   }
 
   .entete__actions .bouton {
     padding-inline: var(--espace-3);
   }
-}
-
-@media (max-width: 66rem) {
-  .entete {
-    grid-template-columns: auto minmax(9rem, 1fr) auto;
-  }
-
-  .entete__actions .bouton {
-    padding-inline: var(--espace-2);
-  }
 
   .recherche label {
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 66rem) {
+  .entete__actions .bouton {
+    padding-inline: var(--espace-2);
   }
 }
 

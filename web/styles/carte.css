@@ -1,0 +1,165 @@
+/* Écran « Carte » : la France à gauche, les communes puis les personnes à droite. */
+
+.france:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
+  height: 100%;
+}
+
+.france__attente {
+  display: grid;
+  gap: var(--espace-4);
+  justify-items: start;
+  padding: var(--espace-5);
+}
+
+.france__gauche {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.france__outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-4);
+  padding: var(--espace-3) var(--espace-4);
+}
+
+.france__outils h2 {
+  font-size: var(--texte-xl);
+  font-style: italic;
+}
+
+.france__cadre {
+  min-width: 0;
+  overflow: auto;
+}
+
+.france__plan {
+  display: block;
+  margin-inline: auto;
+}
+
+.france__departement {
+  fill: var(--surface);
+  stroke: var(--trait);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.france__lieu,
+.france__pastille {
+  --teinte: var(--encre);
+}
+
+.france__lieu {
+  cursor: pointer;
+}
+
+.france__lieu--paternel,
+.france__pastille--paternel {
+  --teinte: var(--paternel);
+}
+
+.france__lieu--maternel,
+.france__pastille--maternel {
+  --teinte: var(--maternel);
+}
+
+.france__lieu circle {
+  fill: var(--teinte);
+  stroke: var(--surface);
+  stroke-width: 2px;
+}
+
+.france__lieu:hover circle,
+.france__lieu--actif circle {
+  stroke: var(--encre);
+  stroke-width: 5px;
+}
+
+.france__nombre,
+.france__nom {
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.france__nombre {
+  fill: var(--sur-encre);
+  font-size: 1rem;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.france__nom {
+  fill: var(--encre);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.france__pastille {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--teinte);
+}
+
+.france__volet {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-3);
+  padding: var(--espace-4);
+  overflow-y: auto;
+  border-left: 2px solid var(--encre);
+  background: var(--surface);
+}
+
+.france__volet h3 {
+  font-size: var(--texte-l);
+}
+
+.france__volet > .bouton {
+  justify-self: start;
+}
+
+.france__liste {
+  display: grid;
+  gap: var(--espace-2);
+  padding: 0;
+  list-style: none;
+}
+
+.france__reste {
+  color: var(--encre-douce);
+}
+
+.france__reste a {
+  color: inherit;
+}
+
+@media (max-width: 60rem) {
+  .france:not([hidden]) {
+    display: block;
+    height: auto;
+  }
+
+  .france__gauche {
+    display: block;
+  }
+
+  .france__cadre {
+    height: 26rem;
+  }
+
+  .france__volet {
+    border-top: 2px solid var(--encre);
+    border-left: 0;
+  }
+}

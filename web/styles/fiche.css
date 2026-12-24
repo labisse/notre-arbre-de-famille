@@ -2,6 +2,7 @@
 
 .fiche {
   overflow-y: auto;
+  overflow-wrap: anywhere;
   padding: var(--espace-5) clamp(var(--espace-4), 2.2vw, var(--espace-5)) var(--espace-6);
   background: var(--surface);
   border-left: 2px solid var(--encre);
@@ -324,4 +325,50 @@ blockquote {
   background: var(--fond-profond);
   border-radius: var(--rayon-s);
   box-shadow: var(--ombre-carte);
+}
+
+/* ---------- Chemin du point de départ à la personne ---------- */
+
+.chemin {
+  width: 100%;
+}
+
+.chemin > summary {
+  width: 100%;
+  list-style: none;
+}
+
+.chemin > summary::-webkit-details-marker {
+  display: none;
+}
+
+.chemin__etapes {
+  display: grid;
+  gap: var(--espace-4);
+  margin: var(--espace-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chemin__etapes li + li {
+  position: relative;
+}
+
+.chemin__etapes li + li::before {
+  content: "";
+  position: absolute;
+  left: 1.6rem;
+  bottom: 100%;
+  height: var(--espace-4);
+  border-left: 3px solid var(--trait);
+}
+
+.chemin__etapes .proche[aria-current] {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: var(--sur-encre);
+}
+
+.chemin__etapes .proche[aria-current] .proche__detail {
+  color: inherit;
 }

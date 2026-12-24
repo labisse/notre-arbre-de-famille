@@ -37,7 +37,8 @@ def principal() -> None:
         stockage.lier_parent(conn, julien["id"], "mere", mere["id"])
         gp = proche(pere, "pere", prenoms="Marcel", nom="Dupont", naissance_date="1921", naissance_precision="vers",
                     naissance_lieu="Cholet", deces_date="1994", profession="Tisserand")
-        gm = proche(pere, "mere", prenoms="Odette", nom="Lefèvre", naissance_date="1924-05-11", deces_date="2010-01-08")
+        gm = proche(pere, "mere", prenoms="Odette", nom="Lefèvre", naissance_date="1924-05-11", naissance_lieu="Nantes",
+                    deces_date="2010-01-08", deces_lieu="Cholet")
         stockage.creer_union(conn, gp["id"], gm["id"], {"date": "1946", "lieu": "Cholet"})
         agp = stockage.ajouter_proche(conn, gp["id"], "pere", {
             "prenoms": "Auguste", "nom": "Dupont", "naissance_date": "1893-03-20", "naissance_lieu": "Le May-sur-Èvre",
@@ -46,11 +47,14 @@ def principal() -> None:
         proche(gp, "mere", prenoms="Léontine", nom="Brossard", naissance_date="1897", statut="arbre_en_ligne")
         proche(agp, "pere", prenoms="Pierre", nom="Dupont", naissance_date="1860", naissance_precision="vers",
                statut="arbre_en_ligne")
-        gpm = proche(mere, "pere", prenoms="Raymond", nom="Moreau", naissance_date="1920", deces_date="1988")
-        proche(mere, "mere", prenoms="Simone", nom="Girard", naissance_date="1925", statut="a_completer")
+        gpm = proche(mere, "pere", prenoms="Raymond", nom="Moreau", naissance_date="1920", naissance_lieu="Tours",
+                     deces_date="1988", deces_lieu="Saumur")
+        proche(mere, "mere", prenoms="Simone", nom="Girard", naissance_date="1925", naissance_lieu="Poitiers",
+               statut="a_completer")
         proche(gpm, "mere", prenoms="Eugénie", nom="Martin", naissance_date="1895", naissance_precision="vers",
                statut="a_completer")
-        mari = proche(camille, "conjoint", prenoms="Thomas", nom="Renaud", sexe="H", naissance_date="1976", vivant=True)
+        mari = proche(camille, "conjoint", prenoms="Thomas", nom="Renaud", sexe="H", naissance_date="1976",
+                      naissance_lieu="Quimper", vivant=True)
         for prenom, annee, sexe in (("Louise", "2006", "F"), ("Arthur", "2009", "H")):
             stockage.ajouter_proche(conn, camille["id"], "enfant", {
                 "prenoms": prenom, "nom": "Renaud", "sexe": sexe, "naissance_date": annee, "vivant": True,

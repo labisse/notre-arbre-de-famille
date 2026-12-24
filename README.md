@@ -93,15 +93,21 @@ Chaque fiche porte l'un de ces quatre statuts, toujours visible :
 
 ## Ce que fait l'application
 
-- **Arbre interactif** : un appui sur une carte recentre l'arbre. Générations et taille réglables, bouton
-  « Tout voir ».
+- **Arbre simple**, affiché à l'ouverture : une personne, ses parents, ses grands-parents, son conjoint et ses enfants,
+  toujours dans la largeur de l'écran. Un appui sur quelqu'un avance d'un pas.
+- **Arbre complet** : toutes les générations demandées, à faire défiler. Taille réglable et bouton « Tout voir ».
+- **Familles** : les branches des quatre grands-parents, puis tous les noms de A à Z
+  ([aperçu](docs/images/familles.png)).
+- **Carte de France** : un rond par commune, plus grand si la famille y est nombreuse. Les communes disparues sont placées
+  dans celle d'aujourd'hui. Un nom porté par plusieurs communes n'est pas deviné : précisez le département, « Saint-Aubin
+  (Jura) ». Aucun lieu n'est envoyé à un service de cartes ([aperçu](docs/images/carte.png)).
 - **Éventail des ancêtres** : toutes les générations d'un coup d'œil, une couleur par grand-parent. Plus une case est
   loin du centre, plus la naissance est ancienne ; les cases pâles restent à vérifier. En dessous, une frise des
   naissances connues ([aperçu](docs/images/eventail.png)).
 - **Impression sur plusieurs feuilles** : l'arbre est découpé en feuilles A4 numérotées, à assembler. Trois
   tailles, nombre de feuilles annoncé et aperçu avant d'imprimer.
 - **Fiches en phrases simples** : la vie, la famille, les documents et leur image, les souvenirs, le lien de
-  parenté.
+  parenté et le chemin qui relie la personne au point de départ.
 - **Saisie manuelle** : dates partielles ou approximatives (« 1948 », « vers 1920 »).
 - **Fichier des décès de l'INSEE** (depuis 1970), interrogé depuis une fiche par le service public matchID.
 - **Souvenirs** : la famille raconte ou signale une erreur ; un souvenir s'affiche après relecture.
@@ -133,6 +139,7 @@ Chaque fiche porte l'un de ces quatre statuts, toujours visible :
 - Pas encore d'import GEDCOM, de photos de famille ni de bouton « annuler » (l'historique existe en base).
 - Une personne mariée plusieurs fois : ses enfants s'affichent sous le premier couple. Sa fiche, elle, est exacte.
 - Impression contrôlée dans un PDF de Chrome ; pas encore essayée avec Safari ni sur une vraie imprimante.
+- La carte s'arrête à la France métropolitaine ; les lieux à l'étranger et outre-mer sont listés à côté.
 - Interface en français, pensée pour les archives françaises.
 - Développé et testé sous macOS et Linux ; pas encore testé sous Windows.
 
@@ -141,4 +148,5 @@ Chaque fiche porte l'un de ces quatre statuts, toujours visible :
 Les idées et corrections sont bienvenues : voir [CONTRIBUTING.md](CONTRIBUTING.md). **Ne publiez jamais de
 vraies données familiales** dans une issue ou une pull request. Pour une faille, voir [SECURITY.md](SECURITY.md).
 
-Projet indépendant, sans lien avec Anthropic ni avec les sites cités. Licence [MIT](LICENSE).
+Projet indépendant, sans lien avec Anthropic ni avec les sites cités. Programme sous licence [MIT](LICENSE) ; données de la carte sous
+licence ODbL, d'après data.gouv.fr, l'IGN, OpenStreetMap et l'INSEE ([détails](web/carte/LICENCE.md)).

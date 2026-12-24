@@ -7,12 +7,15 @@ import { annoncer, ecrireReglage, h, lireReglage } from "./dom.js";
 import { dessinerFiche } from "./fiche.js";
 import * as formulaires from "./formulaires.js";
 import { chercherPersonnes, nomComplet, periodeDeVie, prenomUsuel } from "./format.js";
-import { ascendance, indexer } from "./parente.js";
+import { ascendance, chemin, indexer } from "./parente.js";
 import { cranVoisin, disposer, zoomPourToutVoir } from "./disposition.js";
 import { dessinerArbre } from "./vue-arbre.js";
+import { chargerCarte, dessinerCarte } from "./vue-carte.js";
 import { dessinerDepart } from "./vue-depart.js";
 import { dessinerEventail } from "./vue-eventail.js";
+import { dessinerFamilles } from "./vue-familles.js";
 import { dessinerImpression } from "./vue-impression.js";
+import { dessinerArbreSimple } from "./vue-simple.js";
 import { dessinerValidation } from "./vue-validation.js";
 
 const MODE = location.pathname.startsWith("/gestion") ? "gestion" : "famille";
@@ -23,7 +26,12 @@ const ZOOMS = [0.3, 0.45, 0.6, 0.8, 1, 1.25, 1.5]; // les deux plus petites : vu
 const ECHELLES = [1, 1.15, 1.3];
 const ROUTE_VALIDATION = "#/a-valider";
 const ROUTE_DEPART = "#/depart";
+const ROUTE_CARTE = "#/carte";
+const ROUTE_FAMILLES = "#/familles";
 const ROUTE_EVENTAIL = "#/eventail";
+const RESULTATS_MAX = 8;
+const ARBRE_SIMPLE = "simple"; // une personne et ses proches, ajustés à l'écran
+const ARBRE_COMPLET = "complet"; // toutes les générations demandées, à faire défiler
 
 const zone = (id) => document.getElementById(id);
 
@@ -34,9 +42,11 @@ let etat = Object.freeze({
   courantId: null,
   generations: bornerGenerations(lireReglage("generations", GENERATIONS_MIN)),
   zoom: lireReglage("zoom", 1),
+  presentation: lireReglage("presentation", ARBRE_SIMPLE) === ARBRE_COMPLET ? ARBRE_COMPLET : ARBRE_SIMPLE,
   echelle: lireReglage("echelle", 1),
   theme: lireReglage("theme", "clair"),
   impression: Object.freeze({ etendue: "tout", taille: "moyenne", depuisArbre: false }),
+  zoomCarte: 1,
   choixEventail: null, // place de l'ancêtre montré à côté de l'éventail, retrouvée en y revenant
 });
 
@@ -50,11 +60,27 @@ async function charger() {
   majEtat({ arbre, index, numeros: ascendance(index, index.racineId) });
 }
 
+/** Texte d'une adresse ; tel quel si elle a été abîmée en la recopiant. */
+function decoder(texte) {
+  try {
+    return decodeURIComponent(texte);
+  } catch {
+    return texte;
+  }
+}
+
 function lireRoute() {
   const trouve = location.hash.match(/^#\/personne\/(\d+)$/);
   if (trouve) return { vue: "arbre", id: Number(trouve[1]) };
   const aImprimer = location.hash.match(/^#\/imprimer\/(\d+)$/);
   if (aImprimer) return { vue: "impression", id: Number(aImprimer[1]) };
+  const surCarte = location.hash.match(/^#\/carte(?:\/([^/]+))?$/);
+  if (surCarte) return { vue: "carte", id: null, lieu: surCarte[1] ? decoder(surCarte[1]) : null };
+  const surFamilles = location.hash.match(/^#\/familles(?:\/(branche|nom|recherche)\/([^/]+))?$/);
+  if (surFamilles) {
+    const page = surFamilles[1] ? { type: surFamilles[1], valeur: decoder(surFamilles[2]) } : null;
+    return { vue: "familles", id: null, page };
+  }
   const surEventail = location.hash.match(/^#\/eventail(?:\/(\d+))?$/);
   if (surEventail) return { vue: "eventail", id: surEventail[1] ? Number(surEventail[1]) : null };
   if (location.hash === ROUTE_VALIDATION && MODE === "gestion") return { vue: "validation", id: null };
@@ -64,8 +90,15 @@ function lireRoute() {
 
 function aller(id) {
   const cible = `#/personne/${id}`;
+  majEtat({ courantId: null }); // personne choisie, même à nouveau : l'arbre se recentre sur elle
   if (location.hash === cible) rendre();
   else location.hash = cible;
+}
+
+const placesFamilles = new Map(); // par adresse : défilement au moment de quitter la page, pour y revenir
+
+function allerFamilles(page) {
+  location.hash = page ? `${ROUTE_FAMILLES}/${page}` : ROUTE_FAMILLES;
 }
 
 function appliquerApparence() {
@@ -75,7 +108,7 @@ function appliquerApparence() {
 }
 
 function montrer(vue) {
-  for (const nom of ["arbre", "impression", "eventail", "validation", "depart", "vide"]) zone(`vue-${nom}`).hidden = nom !== vue;
+  for (const nom of ["arbre", "impression", "carte", "familles", "eventail", "validation", "depart", "vide"]) zone(`vue-${nom}`).hidden = nom !== vue;
   zone("papier").disabled = vue !== "impression";
 }
 
@@ -90,11 +123,9 @@ function dessinerNavigation(vue, courantId) {
   const elements = [
     boutonNav("← Retour", () => history.back()),
     racineId !== null && boutonNav("Point de départ", () => aller(racineId)),
+    courantId !== null && boutonNav("Familles", () => { placesFamilles.clear(); allerFamilles(""); }, { actif: vue === "familles" }),
     racineId !== null && boutonNav("Éventail", () => { location.hash = ROUTE_EVENTAIL; }, { actif: vue === "eventail" }),
-    vue === "arbre" && courantId !== null && boutonNav("Imprimer", () => {
-      majEtat({ impression: Object.freeze({ ...etat.impression, depuisArbre: true }) });
-      location.hash = `#/imprimer/${courantId}`;
-    }),
+    courantId !== null && boutonNav("Carte", () => { location.hash = ROUTE_CARTE; }, { actif: vue === "carte" }),
   ];
   if (MODE === "gestion") {
     const nb = etat.arbre.nb_a_valider;
@@ -137,8 +168,11 @@ function installerRecherche() {
     liste.replaceChildren();
   };
   champ.addEventListener("input", () => {
-    const trouves = chercherPersonnes(etat.arbre.personnes, champ.value);
-    if (!champ.value.trim()) return fermer();
+    const saisie = champ.value.trim();
+    if (!saisie) return fermer();
+    const tous = chercherPersonnes(etat.arbre.personnes, saisie, Infinity);
+    const trouves = tous.slice(0, RESULTATS_MAX);
+    const voirTout = () => { champ.value = ""; fermer(); allerFamilles(`recherche/${encodeURIComponent(saisie)}`); };
     liste.replaceChildren(
       ...(trouves.length
         ? trouves.map((personne) =>
@@ -147,6 +181,9 @@ function installerRecherche() {
                 h("span", { classe: "proche__nom" }, nomComplet(personne)),
                 h("span", { classe: "proche__detail" }, periodeDeVie(personne)))))
         : [h("li", { classe: "recherche__vide" }, "Personne ne porte ce nom dans l'arbre.")]),
+      ...(tous.length > trouves.length
+        ? [h("li", {}, h("button", { type: "button", classe: "bouton recherche__tout", onclick: voirTout }, `Voir les ${tous.length} personnes`))]
+        : []),
     );
     liste.hidden = false;
     return undefined;
@@ -167,6 +204,21 @@ function dessinerOutils() {
     ecrireReglage(cle, valeur);
     rendre();
   };
+  const autrePresentation = (libelle, presentation) =>
+    h("button", { type: "button", classe: "bouton", onclick: () => {
+      majEtat({ courantId: null }); // se recentrer sur la personne affichée
+      regler("presentation", presentation);
+    } }, libelle);
+  const imprimer = h("button", { type: "button", classe: "bouton", onclick: () => {
+    majEtat({ impression: Object.freeze({ ...etat.impression, depuisArbre: true }) });
+    location.hash = `#/imprimer/${etat.courantId}`;
+  } }, "Imprimer");
+  if (etat.presentation === ARBRE_SIMPLE) {
+    zone("outils").replaceChildren(
+      h("p", { classe: "outils__aide" }, "Appuyez sur une personne pour voir sa famille."),
+      h("div", { classe: "outils__groupe" }, autrePresentation("Arbre complet", ARBRE_COMPLET), imprimer));
+    return;
+  }
   const plusPetit = cranVoisin(ZOOMS, etat.zoom, -1);
   const plusGrand = cranVoisin(ZOOMS, etat.zoom, 1);
   const ancetresCaches = Boolean(etat.index)
@@ -192,6 +244,7 @@ function dessinerOutils() {
         onclick: () => regler("zoom", plusGrand) }, "+"),
       h("button", { type: "button", classe: "bouton", "aria-label": "Tout voir : ajuster l'arbre entier à l'écran",
         onclick: toutVoir }, "Tout voir")),
+    h("div", { classe: "outils__groupe" }, autrePresentation("Arbre simple", ARBRE_SIMPLE), imprimer),
   );
 }
 
@@ -320,22 +373,26 @@ async function afficherValidation() {
   }
 }
 
+/** Dessine l'arbre de la personne affichée, dans la présentation choisie. */
+function dessinerArbreCourant(garderPlace) {
+  const { index, courantId, numeros, generations, zoom } = etat;
+  const commun = { index, courantId, numeros, surChoix: aller, garderPlace };
+  if (etat.presentation === ARBRE_SIMPLE) {
+    dessinerArbreSimple(zone("arbre"), { ...commun, etapes: chemin(index, index.racineId, courantId) });
+  } else {
+    dessinerArbre(zone("arbre"), { ...commun, generations, zoom });
+  }
+}
+
 async function afficherArbre(id) {
-  const depuisAutreVue = ["impression", "eventail"].some((nom) => !zone(`vue-${nom}`).hidden);
+  const depuisAutreVue = ["impression", "carte", "familles", "eventail"].some((nom) => !zone(`vue-${nom}`).hidden);
   montrer("arbre");
   const changement = etat.courantId !== id;
   majEtat({ courantId: id });
   const conteneur = zone("arbre");
   const focusDansArbre = conteneur.contains(document.activeElement);
   dessinerOutils();
-  dessinerArbre(conteneur, {
-    index: etat.index,
-    courantId: id,
-    generations: etat.generations,
-    zoom: etat.zoom,
-    numeros: etat.numeros,
-    surChoix: aller,
-  });
+  dessinerArbreCourant(!changement && !depuisAutreVue);
   if (focusDansArbre || depuisAutreVue) conteneur.querySelector(".carte--focus")?.focus({ preventScroll: true });
   try {
     const detail = await api.personne(id);
@@ -354,7 +411,7 @@ function afficherImpression(id) {
     index: etat.index,
     numeros: etat.numeros,
     courantId: id,
-    generationsEcran: etat.generations,
+    generationsEcran: etat.presentation === ARBRE_SIMPLE ? GENERATIONS_MIN : etat.generations,
     generationsMax: GENERATIONS_MAX,
     reglages: etat.impression,
     surReglage: (changements) => {
@@ -368,6 +425,62 @@ function afficherImpression(id) {
     zone("contenu").scrollTop = 0;
     zone("vue-impression").querySelector("h2").focus({ preventScroll: true });
   }
+}
+
+async function afficherCarte() {
+  const conteneur = zone("vue-carte");
+  const premiereFois = conteneur.hidden;
+  montrer("carte");
+  if (premiereFois) conteneur.replaceChildren(h("p", { classe: "france__attente", role: "status" }, "La carte se charge…"));
+  let fond;
+  try {
+    fond = await chargerCarte();
+  } catch {
+    conteneur.replaceChildren(h("div", { classe: "france__attente", role: "alert" },
+      h("p", {}, "La carte n'a pas pu s'afficher. Vérifiez la connexion à Internet, puis réessayez."),
+      h("button", { type: "button", classe: "bouton bouton--principal", onclick: afficherCarte }, "Réessayer")));
+    return;
+  }
+  const { vue, lieu } = lireRoute();
+  if (vue !== "carte") return; // on est reparti pendant le chargement
+  dessinerCarte(conteneur, {
+    fond,
+    index: etat.index,
+    numeros: etat.numeros,
+    zoom: etat.zoomCarte,
+    lieu,
+    surZoom: (zoomCarte) => {
+      majEtat({ zoomCarte });
+      afficherCarte();
+    },
+    surLieu: (cle) => { location.hash = cle ? `${ROUTE_CARTE}/${encodeURIComponent(cle)}` : ROUTE_CARTE; },
+    surPersonne: aller,
+  });
+  if (premiereFois) {
+    zone("contenu").scrollTop = 0;
+    conteneur.querySelector("h2").focus({ preventScroll: true });
+  }
+}
+
+function afficherFamilles(page) {
+  const conteneur = zone("vue-familles");
+  const depuisAutreVue = conteneur.hidden;
+  montrer("familles");
+  const adresse = location.hash;
+  const dejaAffichee = !depuisAutreVue && conteneur.dataset.adresse === adresse;
+  const place = () => ({ contenu: zone("contenu").scrollTop, fenetre: window.scrollY }); // la fenêtre défile sur un téléphone
+  const partir = (action) => (cible) => {
+    placesFamilles.set(adresse, place());
+    action(cible);
+  };
+  const { contenu, fenetre } = dejaAffichee ? place() : placesFamilles.get(adresse) ?? { contenu: 0, fenetre: 0 };
+  dessinerFamilles(conteneur, {
+    index: etat.index, numeros: etat.numeros, page, surFamille: partir(allerFamilles), surPersonne: partir(aller),
+  });
+  conteneur.dataset.adresse = adresse;
+  zone("contenu").scrollTop = contenu;
+  window.scrollTo({ top: fenetre });
+  if (!dejaAffichee) conteneur.querySelector("h2").focus({ preventScroll: true });
 }
 
 function afficherEventail(id) {
@@ -400,12 +513,14 @@ async function rendre() {
   if (route.vue === "depart") return afficherDepart();
   if (!etat.arbre.personnes.length) return afficherVide();
   if (route.vue === "validation") return afficherValidation();
+  if (route.vue === "carte") return afficherCarte();
+  if (route.vue === "familles") return afficherFamilles(route.page);
   if (route.vue === "eventail" && index.racineId !== null) return afficherEventail(route.id);
   if (route.vue === "impression") return afficherImpression(id);
   return afficherArbre(id);
 }
 
-/** L'éventail dépend de la place disponible : il se redessine quand la fenêtre change de largeur. */
+/** L'arbre simple et l'éventail dépendent de la place disponible : ils se redessinent quand la fenêtre change de largeur. */
 function suivreLargeur(conteneur, redessiner) {
   let largeur = conteneur.clientWidth;
   new ResizeObserver(() => {
@@ -433,6 +548,9 @@ async function demarrer() {
   installerReglages();
   window.addEventListener("hashchange", rendre);
   await rendre();
+  suivreLargeur(zone("arbre"), () => {
+    if (etat.courantId !== null && etat.presentation === ARBRE_SIMPLE) dessinerArbreCourant(true);
+  });
   suivreLargeur(zone("vue-eventail"), () => {
     const { vue, id } = lireRoute();
     if (vue === "eventail") afficherEventail(id);
