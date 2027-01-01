@@ -1,2 +1,2 @@
 # Facultatif : seulement pour le mode API (python3 -m arbre.cli chercher | lire-acte).
-anthropic>=2.24,<3
+anthropic>=2.25.0,<3
